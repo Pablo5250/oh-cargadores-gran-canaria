@@ -1,0 +1,49 @@
+osm_id,nombre,operador,puntos_de_carga,acceso,lon,lat,NMUN
+node/6277482099,,,2,,-15.5835641,28.1094054,Moya
+node/6277485366,,,,,-15.5757386,28.0506711,Valleseco
+node/6760725570,,Movilidad Eléctrica,2,,-15.5995063,28.0069542,Vega de San Mateo
+node/7261853700,,,2,,-15.5414586,27.9126708,Santa Lucía de Tirajana
+node/7856660037,,,,,-15.4507543,27.843957,Santa Lucía de Tirajana
+node/8913143487,,Iberdrola,2,,-15.7642057,27.8176698,Mogán
+node/9174597433,,Cabildo de Gran Canaria,2,,-15.8168789,28.0044141,"Aldea de San Nicolás, La"
+node/9181163567,Endesa,,2,,-15.7021083,28.1021378,Agaete
+node/9181191365,Hiperdino,,6,,-15.6757709,28.1187361,Gáldar
+node/9490540917,Endesa X,Endesa,,,-15.4248196,28.1216035,"Palmas de Gran Canaria, Las"
+node/9789781817,Movilidad Electrica GC,,,,-15.5236874,28.1178029,Arucas
+node/9789980117,Movilidad Electrica GC,,,,-15.5493146,28.0594721,Teror
+node/9790747217,Movilidad Electrica GC,,,,-15.5337222,28.0070866,Vega de San Mateo
+node/9792199117,Endesa X,Endesa X,1,,-15.4525406,28.1276789,"Palmas de Gran Canaria, Las"
+node/9792199217,,,2,,-15.4517006,28.1282066,"Palmas de Gran Canaria, Las"
+node/9792418417,,Movilidad Eléctrica,2,,-15.4178101,28.1141268,"Palmas de Gran Canaria, Las"
+node/10017796272,,,,,-15.3878471,28.0104594,Telde
+node/11664819207,,Cabildo de Gran Canaria,2,,-15.7109917,28.1019494,Agaete
+node/11676965246,Endesa,,,,-15.7076031,28.1061489,Agaete
+node/11687962692,Endesa,,,,-15.460175,28.0320528,Santa Brígida
+node/11917496120,,,,,-15.4581649,28.0989302,"Palmas de Gran Canaria, Las"
+node/11917865227,,,,,-15.6144139,28.1438762,Santa María de Guía de Gran Canaria
+node/11917865233,,,,,-15.6137926,28.143369,Santa María de Guía de Gran Canaria
+node/11917865234,,Endesa,,,-15.4790704,28.0989582,"Palmas de Gran Canaria, Las"
+node/11917865235,,Porsche,,,-15.4374594,28.0991717,"Palmas de Gran Canaria, Las"
+node/11917865236,,,,,-15.4152432,28.0962634,"Palmas de Gran Canaria, Las"
+node/11917865249,,BP,,,-15.4173681,28.0754515,"Palmas de Gran Canaria, Las"
+node/11917865250,,BP,,,-15.4168585,28.0354538,Telde
+node/11917865251,,Endesa,,,-15.3914487,27.9678116,Telde
+node/11917865252,,,,,-15.3912067,27.9677436,Telde
+node/11917865253,,,,,-15.4047109,27.8615974,Agüimes
+node/11961610081,,,,,-15.4372522,28.1021277,"Palmas de Gran Canaria, Las"
+node/12187087163,,,2,,-15.6472537,28.0203676,Artenara
+node/12187197313,,,1,,-15.6381974,27.9895352,Tejeda
+node/12201247827,,,3,private,-15.5291843,28.1198096,Arucas
+node/12212455976,,,2,,-15.5631548,28.1080561,Firgas
+node/12480177466,,Total,,,-15.5677596,28.0548807,Valleseco
+node/13184450751,,,,,-15.3757089,27.9990205,Telde
+node/13382252542,,,,,-15.4292762,28.1124245,"Palmas de Gran Canaria, Las"
+node/13382252543,,,,,-15.4292453,28.112441,"Palmas de Gran Canaria, Las"
+node/13631445788,,,,,-15.4262182,27.8615558,Agüimes
+node/13631445791,,,,,-15.3975253,27.8585538,Agüimes
+node/13631445794,,,,,-15.4006004,27.8593695,Agüimes
+way/1148984430,,,1,,-15.4383933,27.8482634,Santa Lucía de Tirajana
+way/1148984794,,,1,,-15.4384267,27.8481699,Santa Lucía de Tirajana
+way/1148984795,,,1,,-15.4384183,27.8481933,Santa Lucía de Tirajana
+way/1148984796,,,1,,-15.43841,27.8482167,Santa Lucía de Tirajana
+way/1148984797,,,1,,-15.4384016,27.8482399,Santa Lucía de Tirajana
