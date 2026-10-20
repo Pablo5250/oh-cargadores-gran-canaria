@@ -1,0 +1,295 @@
+id_candidato,osm_id,tipo,nombre,lon,lat,NMUN
+0,node/617909779,centro_comercial,Shopping Centre Bahia Feliz,-15.5180849,27.7835085,San Bartolomé de Tirajana
+1,node/4743372779,centro_comercial,Centro Comercial Jardín del Sol,-15.5728125,27.7633093,San Bartolomé de Tirajana
+2,node/6278434079,centro_comercial,Centro Comercial La Minilla,-15.43788,28.1258903,"Palmas de Gran Canaria, Las"
+3,node/11516211926,centro_comercial,Galería Mencey,-15.3778794,28.0082312,Telde
+4,way/27504584,centro_comercial,Centro Comercial Yumbo,-15.5768597,27.7584128,San Bartolomé de Tirajana
+5,way/27504657,centro_comercial,Centro Comercial San Agustín,-15.549019,27.7684754,San Bartolomé de Tirajana
+6,way/27504807,centro_comercial,Centro Comercial Kasbah,-15.5696386,27.7598585,San Bartolomé de Tirajana
+7,way/27504844,centro_comercial,Centro Comercial Tropical,-15.5609919,27.7629497,San Bartolomé de Tirajana
+8,way/27510124,centro_comercial,Centro Comercial Meloneras Playa,-15.6118193,27.745895,San Bartolomé de Tirajana
+9,way/28220502,centro_comercial,Centro Comercial Atlántico,-15.4406981,27.8433426,Santa Lucía de Tirajana
+10,way/31508308,centro_comercial,Centro Comercial Siete Palmas,-15.4558171,28.097517,"Palmas de Gran Canaria, Las"
+11,way/33127705,centro_comercial,Centro Comercial Las Arenas,-15.4486493,28.128258,"Palmas de Gran Canaria, Las"
+12,way/37722039,centro_comercial,Centro Comercial Las Terrazas,-15.3944581,28.0285699,Telde
+13,way/40006219,centro_comercial,Centro Comercial Puerto Rico,-15.7082082,27.7915818,Mogán
+14,way/49227463,centro_comercial,Centro Comercial Bellavista,-15.5760818,27.7680354,San Bartolomé de Tirajana
+15,way/52345731,centro_comercial,Centro Comercial Europa,-15.7154093,27.7904513,Mogán
+16,way/69688684,centro_comercial,Plaza Mogán,-15.7599092,27.823813,Mogán
+17,way/127927724,centro_comercial,MAKRO,-15.3898948,28.0144679,Telde
+18,way/148801471,centro_comercial,Centro Comercial Avenida de Canarias,-15.4427675,27.8489094,Santa Lucía de Tirajana
+19,way/149716677,centro_comercial,,-15.5667135,27.7579077,San Bartolomé de Tirajana
+20,way/149799784,centro_comercial,Centro Comercial Varadero,-15.6021224,27.7384352,San Bartolomé de Tirajana
+21,way/171787065,centro_comercial,Centro Comercial El Mirador,-15.4042527,28.0329565,"Palmas de Gran Canaria, Las"
+22,way/171873872,centro_comercial,Centro Comercial El Muelle,-15.4273982,28.1417863,"Palmas de Gran Canaria, Las"
+23,way/178771985,centro_comercial,Centro Comercial Telde,-15.4188818,27.9975714,Telde
+24,way/193427686,centro_comercial,La Marea,-15.6791729,27.7588639,Mogán
+25,way/233498409,centro_comercial,Centro Comercial El Tablero,-15.6015975,27.7671389,San Bartolomé de Tirajana
+26,way/244156056,centro_comercial,Centro Comercial Ronda,-15.5783576,27.7658051,San Bartolomé de Tirajana
+27,way/305041357,centro_comercial,C. C. La Sandia,-15.572429,27.7560807,San Bartolomé de Tirajana
+28,way/360835942,centro_comercial,Centro Comercial Faro 2,-15.5920821,27.7568712,San Bartolomé de Tirajana
+29,way/368064517,centro_comercial,Centro Sonnenland,-15.5991789,27.7605402,San Bartolomé de Tirajana
+30,way/426139011,centro_comercial,Monopol,-15.4151261,28.1025968,"Palmas de Gran Canaria, Las"
+31,way/427587235,centro_comercial,Centro Comercial Áncora,-15.6822881,27.7616595,Mogán
+32,way/440241392,centro_comercial,,-15.4454093,27.8451508,Santa Lucía de Tirajana
+33,way/504540206,centro_comercial,C.C. Gran Chaparal,-15.5762999,27.763252,San Bartolomé de Tirajana
+34,way/542515970,centro_comercial,Centro Comercial Los Alisios,-15.4756745,28.0949634,"Palmas de Gran Canaria, Las"
+35,way/582581445,centro_comercial,Centro Comercial La Zafra,-15.426034,27.8769983,Agüimes
+36,way/607929978,centro_comercial,Mogan Mall,-15.7049729,27.7951961,Mogán
+37,way/665101168,centro_comercial,,-15.4438992,28.1247001,"Palmas de Gran Canaria, Las"
+38,way/1081827956,centro_comercial,Centro Comercial Aguila Roja,-15.5654733,27.762883,San Bartolomé de Tirajana
+39,way/1302949177,centro_comercial,,-15.445723,28.1095421,"Palmas de Gran Canaria, Las"
+40,relation/4775100,centro_comercial,Anexo II,-15.5689041,27.7541578,San Bartolomé de Tirajana
+41,relation/18124834,centro_comercial,Centro Comercial Cita,-15.5756091,27.7519328,San Bartolomé de Tirajana
+42,node/268121920,gasolinera,Moeve,-15.6019224,27.7533391,San Bartolomé de Tirajana
+43,node/287005988,gasolinera,Shell Arucas,-15.5245653,28.1178934,Arucas
+44,node/287005989,gasolinera,Moeve Miraflor,-15.5272767,28.070258,Teror
+45,node/287005991,gasolinera,SHELL SAN MATEO,-15.527611,28.01275,Vega de San Mateo
+46,node/287005992,gasolinera,BP El Veril,-15.5586215,27.7653915,San Bartolomé de Tirajana
+47,node/287005993,gasolinera,BP KM 13 - 1 (SAN ANDRES),-15.5608414,28.1454504,Moya
+48,node/287005996,gasolinera,Disa,-15.5633625,27.8860271,San Bartolomé de Tirajana
+49,node/287005997,gasolinera,BP Valleseco,-15.576139,28.049111,Valleseco
+50,node/287006000,gasolinera,Shell,-15.482278,27.803972,San Bartolomé de Tirajana
+51,node/287006003,gasolinera,Moeve,-15.48892,28.13619,Arucas
+52,node/287006005,gasolinera,Estación de Servicio Disa Vasequillo,-15.4953522,27.991806,Valsequillo de Gran Canaria
+53,node/287006006,gasolinera,BP SANTA BRIGIDA,-15.499611,28.030333,Santa Brígida
+54,node/287006008,gasolinera,BP CRUCE SANTIDAD-ARUCAS,-15.5106011,28.1124489,Arucas
+55,node/287006010,gasolinera,Shell Autovia Arucas,-15.5176424,28.1174886,Arucas
+56,node/287006011,gasolinera,Moeve,-15.4551105,28.1169976,"Palmas de Gran Canaria, Las"
+57,node/287006012,gasolinera,Disa,-15.4516649,28.0956303,"Palmas de Gran Canaria, Las"
+58,node/287006014,gasolinera,BP EL TARO,-15.4569908,27.838689,Santa Lucía de Tirajana
+59,node/287006018,gasolinera,Moeve,-15.459806,28.090472,"Palmas de Gran Canaria, Las"
+60,node/287006020,gasolinera,Moeve Santa Brígida,-15.475194,28.044694,Santa Brígida
+61,node/287006023,gasolinera,Moeve el Dragón,-15.4352642,28.1013264,"Palmas de Gran Canaria, Las"
+62,node/287006033,gasolinera,BP Cooperativa Taxis S. Cristobal,-15.4427882,28.0980128,"Palmas de Gran Canaria, Las"
+63,node/287006038,gasolinera,Moeve El Punto Fielato,-15.423861,27.991778,Telde
+64,node/287006049,gasolinera,DISA Estación de servicio,-15.4162493,27.872793,Agüimes
+65,node/287006056,gasolinera,BP,-15.4019893,27.9977529,Telde
+66,node/287006057,gasolinera,Repsol,-15.3909696,27.967607,Telde
+67,node/287006060,gasolinera,Repsol,-15.3882967,28.010334,Telde
+68,node/287006064,gasolinera,Moeve Carrizal,-15.407611,27.909694,Ingenio
+69,node/287006065,gasolinera,DISA CUATRO PUERTAS,-15.404806,27.960778,Telde
+70,node/287006066,gasolinera,DISA Autopista,-15.40481,27.89906,Agüimes
+71,node/287006303,gasolinera,Moeve Mogan,-15.7552965,27.8303137,Mogán
+72,node/287006308,gasolinera,Repsol,-15.607806,27.766278,San Bartolomé de Tirajana
+73,node/287006313,gasolinera,Repsol,-15.6140567,28.143746,Santa María de Guía de Gran Canaria
+74,node/287006315,gasolinera,Disa,-15.614802,27.9912326,Tejeda
+75,node/287006317,gasolinera,DISA GUIA,-15.6280178,28.1427863,Santa María de Guía de Gran Canaria
+76,node/287006366,gasolinera,Estación de Servicio Moeve La Aldea de San Nicolás,-15.79575,27.989389,"Aldea de San Nicolás, La"
+77,node/335685508,gasolinera,Disa Alcaravaneras,-15.4300028,28.1333706,"Palmas de Gran Canaria, Las"
+78,node/692337227,gasolinera,Moeve,-15.4744894,27.8049637,San Bartolomé de Tirajana
+79,node/839468644,gasolinera,Moeve,-15.558611,28.118778,Firgas
+80,node/839469098,gasolinera,Repsol,-15.395333,28.006056,Telde
+81,node/839469589,gasolinera,BP MOYA,-15.583028,28.10825,Moya
+82,node/839471258,gasolinera,Repsol,-15.4299613,27.8796146,Agüimes
+83,node/839471487,gasolinera,Moeve,-15.397806,28.001056,Telde
+84,node/839472173,gasolinera,BP LAS VEGAS,-15.5279663,28.1155622,Arucas
+85,node/839472634,gasolinera,Moeve Bañaderos,-15.533139,28.146667,Arucas
+86,node/839472982,gasolinera,Moeve los Almendros,-15.472639,27.995556,Valsequillo de Gran Canaria
+87,node/839473992,gasolinera,Moeve,-15.449722,28.053722,"Palmas de Gran Canaria, Las"
+88,node/839474741,gasolinera,Moeve Cruce Melenara,-15.3941015,27.9946193,Telde
+89,node/839475168,gasolinera,REPSOL SAN LORENZO,-15.463889,28.076556,"Palmas de Gran Canaria, Las"
+90,node/839477422,gasolinera,DISA AGUIMES,-15.444888,27.9040932,Agüimes
+91,node/839477512,gasolinera,Shell Vecindario,-15.440389,27.851833,Santa Lucía de Tirajana
+92,node/839478127,gasolinera,DISA MASPALOMAS,-15.568833,27.764889,San Bartolomé de Tirajana
+93,node/839478215,gasolinera,SHELL SANTA LUCIA,-15.4292263,27.8563151,Santa Lucía de Tirajana
+94,node/839479279,gasolinera,BP Teror,-15.5471722,28.0612949,Teror
+95,node/839479826,gasolinera,BP SAN MATEO,-15.535722,28.009028,Vega de San Mateo
+96,node/839480866,gasolinera,Cespa,-15.418833,28.147361,"Palmas de Gran Canaria, Las"
+97,node/839481423,gasolinera,BP Las Terrazas,-15.3920482,28.026257,Telde
+98,node/839482480,gasolinera,DISA SAN BARTOLOME T.,-15.5731554,27.9243138,San Bartolomé de Tirajana
+99,node/839482740,gasolinera,Moeve,-15.4357327,27.8630964,Agüimes
+100,node/839483037,gasolinera,Moeve,-15.548972,27.91525,Santa Lucía de Tirajana
+101,node/839483311,gasolinera,Repsol,-15.392111,27.980583,Telde
+102,node/839483504,gasolinera,BP San José,-15.4174644,28.075571,"Palmas de Gran Canaria, Las"
+103,node/839483701,gasolinera,Moeve,-15.4400295,27.8295664,Santa Lucía de Tirajana
+104,node/839483746,gasolinera,Estación de Servicio Moeve Barranco Balos II,-15.4322255,27.8646537,Agüimes
+105,node/839484317,gasolinera,Moeve,-15.633944,28.141333,Santa María de Guía de Gran Canaria
+106,node/839484684,gasolinera,Disa,-15.7004572,28.1042334,Agaete
+107,node/839485614,gasolinera,Moeve Mercedes,-15.439889,28.110639,"Palmas de Gran Canaria, Las"
+108,node/839486261,gasolinera,Estación de Servicio Moeve Ingenio,-15.4291643,27.917825,Ingenio
+109,node/839486384,gasolinera,SHELL Mercalaspalmas,-15.417639,28.040528,"Palmas de Gran Canaria, Las"
+110,node/839486983,gasolinera,Shell Ingenio,-15.432556,27.918278,Ingenio
+111,node/839487375,gasolinera,Repsol,-15.591111,28.107417,Santa María de Guía de Gran Canaria
+112,node/839487929,gasolinera,Moeve Jinamar,-15.4135,28.034139,"Palmas de Gran Canaria, Las"
+113,node/839489154,gasolinera,BP Sardina Sur,-15.443306,27.856083,Santa Lucía de Tirajana
+114,node/839489319,gasolinera,Repsol,-15.538361,28.097611,Arucas
+115,node/839489761,gasolinera,Shell,-15.399278,27.859833,Agüimes
+116,node/1942145075,gasolinera,Plenergy,-15.4792024,28.0976922,"Palmas de Gran Canaria, Las"
+117,node/1973242701,gasolinera,Moeve,-15.4211567,28.1077136,"Palmas de Gran Canaria, Las"
+118,node/3690982624,gasolinera,Pekan,-15.542286,28.0869012,Teror
+119,node/6428286977,gasolinera,BP,-15.4509021,27.8350596,Santa Lucía de Tirajana
+120,node/7261853778,gasolinera,Disa,-15.5554997,27.9213939,Santa Lucía de Tirajana
+121,node/7278251357,gasolinera,Moeve,-15.3894226,27.9447207,Telde
+122,node/7928648101,gasolinera,Repsol,-15.4469897,28.1016268,"Palmas de Gran Canaria, Las"
+123,node/8913793577,gasolinera,"Gasolinera Santana Dominguez, S.L.",-15.4025978,27.9259843,Ingenio
+124,node/8913793579,gasolinera,Estación de Servicio Océano El Carrizal,-15.4116199,27.9132109,Ingenio
+125,node/10187171320,gasolinera,Petroprix,-15.671833,28.1208532,Gáldar
+126,node/12509369878,gasolinera,Repsol,-15.6567354,28.1400838,Gáldar
+127,node/12905143663,gasolinera,Petroprix Agüimes - Calle Algarrobos,-15.4172497,27.8590246,Agüimes
+128,node/13830837282,gasolinera,E.S. Santana Domínguez,-15.4576148,28.1105184,"Palmas de Gran Canaria, Las"
+129,node/14177810202,gasolinera,Disa,-15.4163946,28.1517659,"Palmas de Gran Canaria, Las"
+130,way/128047286,gasolinera,Moeve,-15.4147097,28.0065139,Telde
+131,way/179731525,gasolinera,Shell Schamann,-15.4283516,28.1131168,"Palmas de Gran Canaria, Las"
+132,way/269024951,gasolinera,BP Puerto de la Luz,-15.4207493,28.1503107,"Palmas de Gran Canaria, Las"
+133,way/330268062,gasolinera,Repsol,-15.7640086,27.8158628,Mogán
+134,way/368455393,gasolinera,Moeve,-15.5915028,27.7670106,San Bartolomé de Tirajana
+135,way/426459932,gasolinera,Moeve,-15.3899783,27.9408342,Telde
+136,way/429112932,gasolinera,BP,-15.4149119,28.1080001,"Palmas de Gran Canaria, Las"
+137,way/437730743,gasolinera,Moeve Las Ramblas,-15.4499251,28.112338,"Palmas de Gran Canaria, Las"
+138,way/439377376,gasolinera,Shell Tomás Morales,-15.425031,28.1149858,"Palmas de Gran Canaria, Las"
+139,way/440827726,gasolinera,Repsol,-15.417606,27.8622495,Agüimes
+140,way/452939409,gasolinera,Estación de Servicio Disa Chil,-15.4351718,28.1329426,"Palmas de Gran Canaria, Las"
+141,way/520379378,gasolinera,Shell,-15.412722,28.095823,"Palmas de Gran Canaria, Las"
+142,way/525687907,gasolinera,BP Guanarteme,-15.4415613,28.1298909,"Palmas de Gran Canaria, Las"
+143,way/582581435,gasolinera,BP KM13,-15.4232813,27.8749603,Agüimes
+144,way/715514634,gasolinera,Disa,-15.4367633,28.1161297,"Palmas de Gran Canaria, Las"
+145,way/718416069,gasolinera,Moeve Juan XXIII,-15.4297624,28.118144,"Palmas de Gran Canaria, Las"
+146,way/734867992,gasolinera,Altavista,-15.434385,28.1140367,"Palmas de Gran Canaria, Las"
+147,way/756661943,gasolinera,BP La Paterna,-15.4459141,28.0987217,"Palmas de Gran Canaria, Las"
+148,way/824210627,gasolinera,Estación de Servicio Disa Tamaraceite;DISA Tamaraceite,-15.4682004,28.0961593,"Palmas de Gran Canaria, Las"
+149,way/831920084,gasolinera,Repsol,-15.4406627,28.1012322,"Palmas de Gran Canaria, Las"
+150,way/834708231,gasolinera,Shell Rehoyas,-15.4328142,28.1050592,"Palmas de Gran Canaria, Las"
+151,way/845150582,gasolinera,Plenergy,-15.4024007,27.9135309,Ingenio
+152,way/924139204,gasolinera,Disa,-15.3883792,28.0231336,Telde
+153,way/972203852,gasolinera,Moeve,-15.4211156,28.0479665,"Palmas de Gran Canaria, Las"
+154,way/1025564633,gasolinera,Estación de Servicio Repsol Cred Carretera de Chile,-15.4477599,28.121481,"Palmas de Gran Canaria, Las"
+155,way/1046957694,gasolinera,BP Ciudad Jardín,-15.4299455,28.1265012,"Palmas de Gran Canaria, Las"
+156,way/1153590374,gasolinera,Estación de Servicio Canary Oil Arinaga,-15.4088265,27.8596645,Agüimes
+157,way/1184549273,gasolinera,Petroprix,-15.438028,28.0993433,"Palmas de Gran Canaria, Las"
+158,way/1209719428,gasolinera,BP,-15.3990217,27.9171901,Ingenio
+159,way/1213271764,gasolinera,Repsol,-15.4149686,27.9924335,Telde
+160,way/1213383409,gasolinera,BP Jinamar,-15.4170235,28.0355514,Telde
+161,way/1238836500,gasolinera,Shell Telde,-15.4143646,27.9983676,Telde
+162,way/1263030567,gasolinera,Estación de Servicio Shell Galdar,-15.6494962,28.1448347,Gáldar
+163,way/1300988520,gasolinera,Moeve Nueva Escaleritas,-15.4410611,28.1055336,"Palmas de Gran Canaria, Las"
+164,way/1393796250,gasolinera,Petroprix Las Palmas de Gran Canaria - Calle Quito,-15.4206731,28.1565106,"Palmas de Gran Canaria, Las"
+165,way/1393797019,gasolinera,Petroprix Telde,-15.3899225,27.999201,Telde
+166,way/1393835665,gasolinera,Petroprix Ingenio,-15.4390554,27.9137277,Ingenio
+167,way/1393846131,gasolinera,Petroprix Agüimes,-15.4147344,27.863228,Agüimes
+168,way/1394096788,gasolinera,Petroprix Agüimes - Avenida Sureste,-15.429988,27.8696772,Agüimes
+169,way/1415356157,gasolinera,Pcan,-15.677821,27.7670363,Mogán
+170,way/1415359579,gasolinera,Estación de Servicio Océano Arinaga,-15.419085,27.8775057,Agüimes
+171,way/1415363699,gasolinera,Estación de Servicio Repsol Cred Las Rosas,-15.4152872,27.8918794,Agüimes
+172,way/1415379613,gasolinera,,-15.6511984,28.0225853,Artenara
+173,way/1415383838,gasolinera,Santana Domínguez,-15.5841932,28.1136235,Moya
+174,way/1415386853,gasolinera,Estación de Servicio Moeve La Cazuela,-15.4894258,28.107752,"Palmas de Gran Canaria, Las"
+175,way/1415438174,gasolinera,Estación de Servicio BP Lomo Los Frailes,-15.471267,28.0998386,"Palmas de Gran Canaria, Las"
+176,way/1415460870,gasolinera,Estación de Servicio Moeve Sical,-15.43499,28.0848801,"Palmas de Gran Canaria, Las"
+177,way/1456731785,gasolinera,Moeve,-15.4571083,28.093865,"Palmas de Gran Canaria, Las"
+178,way/1570026108,gasolinera,BP,-15.3903468,27.9945194,Telde
+179,node/300255185,supermercado,Spar,-15.7632062,27.8199315,Mogán
+180,node/309973687,supermercado,Spar,-15.7203199,27.7918602,Mogán
+181,node/435710933,supermercado,El Pasadizo,-15.4363098,28.1374809,"Palmas de Gran Canaria, Las"
+182,node/436025406,supermercado,SuperDino,-15.4312551,28.1367891,"Palmas de Gran Canaria, Las"
+183,node/437534265,supermercado,Minimarket Ario,-15.4336862,28.1419572,"Palmas de Gran Canaria, Las"
+184,node/438753625,supermercado,SuperDino,-15.4297498,28.1483523,"Palmas de Gran Canaria, Las"
+185,node/442406726,supermercado,SuperDino,-15.4388617,28.1358896,"Palmas de Gran Canaria, Las"
+186,node/479863936,supermercado,HiperDino,-15.4167705,28.0893517,"Palmas de Gran Canaria, Las"
+187,node/582181856,supermercado,Falcón,-15.4217187,28.1149717,"Palmas de Gran Canaria, Las"
+188,node/671207230,supermercado,Spar,-15.7059652,28.1003011,Agaete
+189,node/673251831,supermercado,MyMart,-15.5972845,27.7502521,San Bartolomé de Tirajana
+190,node/833587757,supermercado,Spar,-15.5859303,27.7693376,San Bartolomé de Tirajana
+191,node/835913486,supermercado,Spar,-15.6223138,27.747973,San Bartolomé de Tirajana
+192,node/1168858998,supermercado,Spar,-15.6404947,27.7764432,San Bartolomé de Tirajana
+193,node/1182279849,supermercado,Supermercado,-15.7515599,27.8165905,Mogán
+194,node/1193293734,supermercado,Spar,-15.5788398,27.7561458,San Bartolomé de Tirajana
+195,node/1755068938,supermercado,,-15.4337195,28.1655502,"Palmas de Gran Canaria, Las"
+196,node/1814320076,supermercado,Spar,-15.4202834,27.9903308,Telde
+197,node/1826718987,supermercado,Spar,-15.4273605,28.1526196,"Palmas de Gran Canaria, Las"
+198,node/1838875965,supermercado,Mercadona,-15.6060799,27.7705381,San Bartolomé de Tirajana
+199,node/1873889212,supermercado,SuperDino,-15.4314492,28.1094411,"Palmas de Gran Canaria, Las"
+200,node/1911411911,supermercado,Lidl,-15.3992391,28.0257127,Telde
+201,node/2005110314,supermercado,Mercadona,-15.4426023,27.8397092,Santa Lucía de Tirajana
+202,node/2016402553,supermercado,El Ancla,-15.5429834,27.7696274,San Bartolomé de Tirajana
+203,node/2046668756,supermercado,Spar,-15.6024118,27.7641718,San Bartolomé de Tirajana
+204,node/2089311591,supermercado,Spar,-15.6144933,27.9954638,Tejeda
+205,node/2177283361,supermercado,Mercadona,-15.4114313,27.9956236,Telde
+206,node/2539296809,supermercado,Spar,-15.5237163,27.9862029,Valsequillo de Gran Canaria
+207,node/2595724069,supermercado,Spar,-15.7171891,27.800221,Mogán
+208,node/2604829056,supermercado,,-15.5576933,28.1455799,Arucas
+209,node/2610049132,supermercado,Spar,-15.5313625,28.0093292,Vega de San Mateo
+210,node/2610086489,supermercado,Mercadona,-15.5106868,28.1096847,Arucas
+211,node/2953425733,supermercado,Viveres Santana,-15.5448871,28.1292511,Firgas
+212,node/3051130634,supermercado,SuperDino,-15.4986174,28.0336424,Santa Brígida
+213,node/3263112000,supermercado,,-15.7029249,27.786239,Mogán
+214,node/3263916921,supermercado,Autoservice Christo,-15.4356456,27.9194984,Ingenio
+215,node/3312752761,supermercado,Spar,-15.5830936,27.7595235,San Bartolomé de Tirajana
+216,node/3364590943,supermercado,Unide,-15.4603708,27.8003149,San Bartolomé de Tirajana
+217,node/3689241979,supermercado,Spar,-15.7247621,27.88276,Mogán
+218,node/4068075577,supermercado,,-15.7117055,27.7836393,Mogán
+219,node/4273174250,supermercado,SuperDino,-15.4178491,28.1044866,"Palmas de Gran Canaria, Las"
+220,node/4351244923,supermercado,Supermercado Tomás Morales,-15.4224799,28.1108307,"Palmas de Gran Canaria, Las"
+221,node/4353950178,supermercado,€coMarket,-15.4186428,28.1106271,"Palmas de Gran Canaria, Las"
+222,node/4355299579,supermercado,Dianci,-15.4539802,28.103725,"Palmas de Gran Canaria, Las"
+223,node/4362193589,supermercado,Spar,-15.4208877,27.9935609,Telde
+224,node/4374729596,supermercado,Unide,-15.5622648,28.1077172,Firgas
+225,node/4395476303,supermercado,Supercor,-15.4405568,28.1324759,"Palmas de Gran Canaria, Las"
+226,node/4550526370,supermercado,HiperDino,-15.393253,27.9771516,Telde
+227,node/4558289063,supermercado,Udaco,-15.4472307,28.1136397,"Palmas de Gran Canaria, Las"
+228,node/4651277646,supermercado,SuperGolf,-15.5862394,27.755194,San Bartolomé de Tirajana
+229,node/4680691095,supermercado,Spar,-15.3922253,27.8563583,Agüimes
+230,node/4864607360,supermercado,Supermarkets Huchita,-15.5738863,27.7593423,San Bartolomé de Tirajana
+231,node/4885348721,supermercado,Spar,-15.6870975,27.7711992,Mogán
+232,node/4909662651,supermercado,Spar,-15.4782481,28.0455498,Santa Brígida
+233,node/4947662323,supermercado,Mercado agrícola de San Lorenzo,-15.475198,28.075104,"Palmas de Gran Canaria, Las"
+234,node/5034962887,supermercado,Spar,-15.6977622,27.7723332,Mogán
+235,node/5037578944,supermercado,SuperDino,-15.4325518,28.1296182,"Palmas de Gran Canaria, Las"
+236,node/5101472074,supermercado,HiperDino Melenara,-15.3925126,28.0039316,Telde
+237,node/5219550336,supermercado,Spar,-15.7320465,27.8006696,Mogán
+238,node/5405121526,supermercado,Spar,-15.5465783,28.0648036,Teror
+239,node/5405356665,supermercado,Spar,-15.6227351,28.084105,Santa María de Guía de Gran Canaria
+240,node/5427813721,supermercado,Spar,-15.7802377,27.9798435,"Aldea de San Nicolás, La"
+241,node/5531208503,supermercado,Spar,-15.6900209,28.1548554,Gáldar
+242,node/5577013921,supermercado,Spar,-15.3999075,27.8558256,Agüimes
+243,node/5747881171,supermercado,Mercadona,-15.4192225,28.1008938,"Palmas de Gran Canaria, Las"
+244,node/5759317118,supermercado,Boutique Pan&Pan,-15.4416679,27.8596789,Santa Lucía de Tirajana
+245,node/5916625852,supermercado,Suma express,-15.4267758,28.149075,"Palmas de Gran Canaria, Las"
+246,node/5936909859,supermercado,Supermercado Doctoral,-15.4489171,27.8390424,Santa Lucía de Tirajana
+247,node/5979653339,supermercado,Hiper Dino,-15.5762067,27.747498,San Bartolomé de Tirajana
+248,node/6071055307,supermercado,Mercadona,-15.4170926,28.156241,"Palmas de Gran Canaria, Las"
+249,node/6100491500,supermercado,Distribuciones Kamor,-15.4119764,28.1611864,"Palmas de Gran Canaria, Las"
+250,node/6103582120,supermercado,"Rodrigonsa, Distribución",-15.4197406,28.1537748,"Palmas de Gran Canaria, Las"
+251,node/6166588390,supermercado,Unide Supermercados,-15.4695709,27.8483354,Santa Lucía de Tirajana
+252,node/6172981490,supermercado,Spar,-15.6463434,28.02111,Artenara
+253,node/6317157799,supermercado,Spar,-15.3899343,27.9374958,Telde
+254,node/6373804859,supermercado,Spar,-15.4350006,27.8603239,Santa Lucía de Tirajana
+255,node/6373804861,supermercado,SuperDino Vecindario,-15.4377783,27.8560129,Santa Lucía de Tirajana
+256,node/6425076899,supermercado,Spar,-15.4040518,28.0256165,Telde
+257,node/6431551286,supermercado,Spar,-15.4763704,28.0999019,"Palmas de Gran Canaria, Las"
+258,node/6760725514,supermercado,HiperDino Express,-15.5867977,27.7580447,San Bartolomé de Tirajana
+259,node/6760725521,supermercado,HiperDino,-15.7125331,27.7869255,Mogán
+260,node/6760725766,supermercado,,-15.579689,27.7596013,San Bartolomé de Tirajana
+261,node/6996913234,supermercado,,-15.3940424,27.9464336,Telde
+262,node/7454739053,supermercado,Vivo Atlante II,-15.6528939,28.146067,Gáldar
+263,node/8510995415,supermercado,Spar,-15.5630072,28.1048277,Firgas
+264,node/8526305298,supermercado,Mercadona,-15.4380608,27.8484421,Santa Lucía de Tirajana
+265,node/8629147305,supermercado,Super Dino,-15.5810206,27.767429,San Bartolomé de Tirajana
+266,node/10729676105,supermercado,Mini Market,-15.4251457,28.1267814,"Palmas de Gran Canaria, Las"
+267,node/11500001669,supermercado,SuperDino,-15.5093864,28.1297878,Arucas
+268,node/11627202370,supermercado,Spar,-15.4122834,27.9018845,Agüimes
+269,node/11964205795,supermercado,HiperDino,-15.4971719,28.0376112,Santa Brígida
+270,node/12556377358,supermercado,Spar,-15.3747021,27.9892041,Telde
+271,node/13308227740,supermercado,Spar,-15.4797417,28.0276423,Santa Brígida
+272,node/13344517174,supermercado,Mercadona,-15.5379605,28.1478709,Arucas
+273,node/13415263356,supermercado,SuperDino Centro Jinámar,-15.4133536,28.0282118,Telde
+274,node/13415271023,supermercado,SuperDino Tafira,-15.4745721,28.0359353,Santa Brígida
+275,node/13731322105,supermercado,HiperDino - Arnao,-15.4172314,28.0002378,Telde
+276,node/13971693303,supermercado,Frutas y Verduras Gutiérrez,-15.4254712,27.8242371,Santa Lucía de Tirajana
+277,way/40358173,supermercado,Carrefour,-15.4185888,28.0719962,"Palmas de Gran Canaria, Las"
+278,way/132003224,supermercado,HiperDino,-15.4228413,28.1185949,"Palmas de Gran Canaria, Las"
+279,way/250865783,supermercado,Spar,-15.7813623,27.9842943,"Aldea de San Nicolás, La"
+280,way/260288982,supermercado,Spar,-15.5388732,27.7724542,San Bartolomé de Tirajana
+281,way/324581722,supermercado,Spar,-15.5827057,27.7628026,San Bartolomé de Tirajana
+282,way/506525764,supermercado,Spar,-15.4481778,28.0951781,"Palmas de Gran Canaria, Las"
+283,way/521599258,supermercado,Mercado Municipal de Arucas,-15.5276325,28.118544,Arucas
+284,way/557682480,supermercado,Spar,-15.7612219,27.9233232,"Aldea de San Nicolás, La"
+285,way/558836637,supermercado,Mercadona,-15.6979862,27.7990104,Mogán
+286,way/565866880,supermercado,Lidl,-15.4455042,28.1185476,"Palmas de Gran Canaria, Las"
+287,way/614451616,supermercado,,-15.7065994,27.7867586,Mogán
+288,way/680022049,supermercado,HiperDino,-15.6757942,28.1188814,Gáldar
+289,way/684673843,supermercado,Mercadona,-15.3858178,27.9812923,Telde
+290,way/685983235,supermercado,Mercadona,-15.4621003,28.0932831,"Palmas de Gran Canaria, Las"
+291,way/686174654,supermercado,Spar,-15.4760173,28.1121385,"Palmas de Gran Canaria, Las"
+292,way/845150559,supermercado,Lidl,-15.4024618,27.9086495,Ingenio
+293,way/963898738,supermercado,Mercadona,-15.608975,27.7515485,San Bartolomé de Tirajana
