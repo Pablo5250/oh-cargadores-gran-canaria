@@ -2,3 +2,4 @@ pandas==3.0.6
 geopandas==1.2.0
 requests==2.34.2
 matplotlib==3.11.2
+osmnx==2.1.1
