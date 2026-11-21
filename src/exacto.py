@@ -1,4 +1,5 @@
-"""Solución exacta de la p-mediana por programación lineal entera (PuLP + HiGHS).
+"""Soluciones exactas por programación lineal entera (PuLP + HiGHS):
+p-mediana (pmediana_exacta) y cobertura máxima (cobertura_exacta).
 
 Formulación (la de src/modelo.py):
   min  (1/W) * sum_i sum_j w_i t_ij x_ij          W = población total
@@ -16,7 +17,7 @@ import time
 import numpy as np
 import pulp
 
-from src.modelo import coste_pmediana
+from src.modelo import cobertura, coste_pmediana
 
 
 def pmediana_exacta(w, t, p, limite_s=900, mostrar=False):
@@ -50,6 +51,50 @@ def pmediana_exacta(w, t, p, limite_s=900, mostrar=False):
         gap = (stats.objective - stats.best_bound) / abs(stats.objective)
     return {
         "abiertos": abiertos,
+        "coste": coste_pmediana(w, t, abiertos),
+        "estado": stats.status.name,
+        "gap_solver": gap,
+        "tiempo_s": time.time() - inicio,
+    }
+
+
+def cobertura_exacta(w, t, p, umbral_min=10, limite_s=900, mostrar=False):
+    """Cobertura máxima (Church y ReVelle, 1974): abrir p cargadores para
+    maximizar la población con un cargador a <= umbral_min minutos.
+
+      max  sum_i w_i z_i
+      s.a. z_i <= sum_{j en N_i} y_j   para cada sección i,  N_i = {j : t_ij <= umbral_min}
+           sum_j y_j = p
+           y_j en {0, 1},  0 <= z_i <= 1
+
+    z_i puede ser continua: al maximizar, vale 1 si la sección tiene algún
+    cargador cerca y 0 si no. Las secciones sin ningún candidato a menos del
+    umbral no se pueden cubrir y no entran en el modelo.
+
+    Devuelve dict(abiertos, cobertura, coste, estado, gap_solver, tiempo_s):
+    cobertura = fracción de la población cubierta; coste = tiempo medio por
+    habitante de esa misma solución (para compararla con la p-mediana).
+    """
+    n, m = t.shape
+    inicio = time.time()
+    modelo = pulp.LpProblem("cobertura_maxima", pulp.LpMaximize)
+    y = modelo.add_variable_matrix("y", range(m), cat="Binary")
+    cubribles = [i for i in range(n) if (t[i] <= umbral_min).any()]
+    z = modelo.add_variable_matrix("z", range(len(cubribles)), lowBound=0, upBound=1)
+
+    modelo += pulp.lpSum((w[i] / w.sum()) * z[k] for k, i in enumerate(cubribles))
+    for k, i in enumerate(cubribles):
+        modelo += z[k] <= pulp.lpSum(y[j] for j in np.flatnonzero(t[i] <= umbral_min))
+    modelo += pulp.lpSum(y) == p
+
+    stats = modelo.solve(pulp.HiGHS(msg=mostrar, timeLimit=limite_s))
+    abiertos = [j for j in range(m) if y[j].value() > 0.5]
+    gap = None
+    if stats.best_bound is not None and stats.objective:
+        gap = (stats.best_bound - stats.objective) / abs(stats.objective)
+    return {
+        "abiertos": abiertos,
+        "cobertura": cobertura(w, t, abiertos, umbral_min),
         "coste": coste_pmediana(w, t, abiertos),
         "estado": stats.status.name,
         "gap_solver": gap,
