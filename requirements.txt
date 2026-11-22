@@ -6,3 +6,4 @@ osmnx==2.1.1
 scipy==1.18.1
 PuLP==4.0.0
 highspy==1.16.0
+pytest==8.4.2
