@@ -20,9 +20,15 @@ import pulp
 from src.modelo import cobertura, coste_pmediana
 
 
-def pmediana_exacta(w, t, p, limite_s=900, mostrar=False):
+def pmediana_exacta(w, t, p, limite_s=900, mostrar=False, cobertura_min=None, umbral_min=10):
     """Devuelve dict(abiertos, coste, estado, gap_solver, tiempo_s).
-    coste = tiempo medio por habitante (min), recalculado con coste_pmediana."""
+    coste = tiempo medio por habitante (min), recalculado con coste_pmediana.
+
+    Si se da cobertura_min (fracción, p. ej. 0.89), se añade la restricción
+    "al menos esa fracción de la población con un cargador a <= umbral_min
+    minutos" (método de la ε-restricción, para el frente eficiencia-equidad):
+        z_i <= sum_{j en N_i} y_j,   sum_i w_i z_i >= cobertura_min * W,   0 <= z_i <= 1
+    """
     n, m = t.shape
     W = w.sum()
     inicio = time.time()
@@ -41,6 +47,13 @@ def pmediana_exacta(w, t, p, limite_s=900, mostrar=False):
         for j in range(m):
             modelo += x[i][j] <= y[j]
     modelo += pulp.lpSum(y) == p
+
+    if cobertura_min is not None:
+        cubribles = [i for i in range(n) if (t[i] <= umbral_min).any()]
+        z = modelo.add_variable_matrix("z", range(len(cubribles)), lowBound=0, upBound=1)
+        for k, i in enumerate(cubribles):
+            modelo += z[k] <= pulp.lpSum(y[j] for j in np.flatnonzero(t[i] <= umbral_min))
+        modelo += pulp.lpSum(w[i] * z[k] for k, i in enumerate(cubribles)) >= cobertura_min * W
 
     # En PuLP 4, solve() devuelve el estado, el objetivo y la mejor cota inferior.
     stats = modelo.solve(pulp.HiGHS(msg=mostrar, timeLimit=limite_s))
