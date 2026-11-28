@@ -1,4 +1,5 @@
-"""Heurísticas para la p-mediana: voraz y búsqueda local por intercambio (Teitz-Bart).
+"""Heurísticas para la p-mediana: búsqueda aleatoria (línea base), voraz y
+búsqueda local por intercambio (Teitz-Bart).
 
 Todos los métodos del grupo siguen la misma forma, para poder compararlos:
 
@@ -22,6 +23,26 @@ para que todos los métodos cuenten las evaluaciones igual.
 import numpy as np
 
 from src.modelo import coste_pmediana
+
+
+def busqueda_aleatoria(w, t, p, rng, max_evals=20_000):
+    """Línea base: genera max_evals soluciones al azar y devuelve la mejor.
+
+    Es la misma idea que scripts/07_soluciones_aleatorias.py, pero con la forma
+    común y gastando el mismo presupuesto que los demás métodos, para poder
+    compararla con ellos en igualdad de condiciones.
+    """
+    n_candidatos = t.shape[1]
+    mejor, coste_mejor = None, np.inf
+    historial = []
+    for _ in range(max_evals):
+        solucion = rng.choice(n_candidatos, size=p, replace=False)
+        c = coste_pmediana(w, t, solucion)
+        if c < coste_mejor:
+            mejor, coste_mejor = solucion, c
+        historial.append(coste_mejor)
+    return dict(abiertos=[int(j) for j in mejor], coste=float(coste_mejor),
+                evals=max_evals, historial=historial)
 
 
 def voraz(w, t, p, rng, max_evals=20_000):
