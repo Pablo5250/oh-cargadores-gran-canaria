@@ -1,6 +1,6 @@
 # Localización óptima de puntos de recarga de vehículos eléctricos en Gran Canaria
 
-**Autores:** Pablo Castillo Garcerá, Adrián, Joel López
+**Autores:** Pablo Castillo Garcerá, Adrián Rodríguez Pérez, Joel López Guillén
 **Asignatura:** Optimización y Heurística · Grado en Ciencia e Ingeniería de Datos · ULPGC · Curso 2026-27
 
 <!--
