@@ -265,8 +265,6 @@ No hay aprendizaje a partir de datos, así que no se usan particiones de entrena
 [Pablo]
 
 ## 9. Discusión
-[Joel] Qué método funciona mejor, cuándo y por qué; limitaciones.
-
 <!-- PENDIENTE (Joel): sustituir las marcas [AG: …] por las cifras del genético cuando Adrián suba results/experimentos.csv con el AG. -->
 
 Todas las cifras de este apartado salen de `results/experimentos.csv` (30 semillas por método y valor de *p*, presupuesto de 20.000 evaluaciones), `data/processed/optimo_pmediana.csv`, `results/indicadores_equidad.csv`, `results/frente_pareto_p10.csv` y `results/comparacion_red_actual.csv`. El gap es la diferencia relativa con el óptimo exacto.
@@ -287,12 +285,12 @@ Todas las cifras de este apartado salen de `results/experimentos.csv` (30 semill
 
 - **Tamaño del vecindario.** El vecindario de intercambio tiene *p*·(294 − *p*) soluciones: 2.840 con *p* = 10. Con 20.000 evaluaciones, Teitz-Bart puede recorrerlo entero varias veces y elegir el mejor movimiento. El recocido, en cambio, elige vecinos al azar y gasta parte del presupuesto en aceptar empeoramientos.
 - **Forma del problema.** El paisaje de la p-mediana con estos datos parece tener pocos óptimos locales malos: BL-azar, que parte de soluciones aleatorias, llega al óptimo en 28 de 30 ejecuciones con *p* = 10. Cuando la búsqueda local ya casi no se atasca, la capacidad del recocido para escapar de óptimos locales aporta poco y cuesta evaluaciones.
-- **Crecimiento con *p*.** Con *p* = 30 el vecindario tiene 7.920 soluciones. La columna `optimo_local` de los experimentos indica que ninguna búsqueda local llega a confirmar un óptimo local con *p* = 30 (frente a todas con *p* = 10): el presupuesto se agota antes. Es en esa situación donde una metaheurística podría tener ventaja. Con nuestro presupuesto todavía no ocurre, pero la diferencia entre BL y RS se reduce en términos relativos.
+- **Crecimiento con *p*.** Con *p* = 30 el vecindario tiene 7.920 soluciones. La columna `optimo_local` de los experimentos indica que ninguna búsqueda local llega a confirmar un óptimo local con *p* = 30 (frente a todas con *p* = 10): el presupuesto se agota antes. Ahí hay margen para que una metaheurística mejore, pero con este presupuesto el recocido no lo aprovecha: la diferencia con BL-azar crece con *p*, tanto en términos relativos (el gap medio del RS es 1,1, 1,67 y 2,37 veces el de BL-azar para *p* = 10, 20 y 30) como absolutos (de 0,01 a 0,44 puntos). Con un vecindario más grande, muestrear vecinos al azar pierde frente a recorrerlo de forma sistemática.
 - **Punto de partida.** La voraz sola queda a un 1,7–3,8 % del óptimo, pero es un buen punto de partida: con *p* = 10, BL-voraz alcanza siempre el óptimo. La línea base aleatoria queda a un 14–24 %, lo que muestra que elegir bien importa mucho.
 
 **Robustez.** El recocido es el método más estable entre ejecuciones: su peor gap es del 0,55 %, 1,41 % y 1,62 % para *p* = 10, 20 y 30. BL-azar puede quedar peor en una mala ejecución (2,06 % de peor gap con *p* = 10), porque depende de la solución inicial. [AG: dispersión del genético.]
 
-**Heurísticas frente al método exacto.** La programación entera da el óptimo garantizado, pero tarda entre 288 y 402 s según *p*. Las heurísticas tardan menos de 2 s de media y quedan a menos de un 1 % del óptimo. Para esta isla y estos tamaños, el método exacto es viable y es la referencia correcta. Las heurísticas serían necesarias con más candidatos, con más secciones (por ejemplo, todo el archipiélago) o para análisis que requieran resolver el problema muchas veces.
+**Heurísticas frente al método exacto.** La programación entera da el óptimo garantizado, pero tarda entre 288 y 402 s según *p*. Las heurísticas tardan menos de 3 s de media y quedan a menos de un 1 % del óptimo. Para esta isla y estos tamaños, el método exacto es viable y es la referencia correcta. Las heurísticas serían necesarias con más candidatos, con más secciones (por ejemplo, todo el archipiélago) o para análisis que requieran resolver el problema muchas veces.
 
 **Eficiencia frente a equidad.** Minimizar el tiempo medio no es lo mismo que servir bien a todos:
 
@@ -307,7 +305,7 @@ No existe una solución «mejor» en sentido absoluto: depende de qué valore el
 - Con el mismo número de cargadores, la localización óptima baja el tiempo medio a 2,99 min (un 43 % menos), sube la cobertura a 10 min al 96,5 % y reduce el percentil 95 de 15,2 a 8,3 min.
 - La búsqueda local llega a 3,01 min, muy cerca del óptimo.
 
-Es decir, la red actual está lejos de lo que permitiría una localización optimizada.
+Es decir, la red actual está lejos de lo que permitiría una localización optimizada. Con un matiz: OSM no registra ningún cargador en San Bartolomé de Tirajana ni en Ingenio, así que la red real es algo mejor de lo que sale aquí, y la mejora real sería algo menor.
 
 **Limitaciones.**
 
@@ -315,6 +313,7 @@ Es decir, la red actual está lejos de lo que permitiría una localización opti
 - **Tiempos.** Salen de la red de OSM con las velocidades máximas de cada vía, imputadas cuando faltan. No reflejan congestión ni las diferencias horarias.
 - **Capacidad.** No se modela: se supone que cada cargador atiende a toda la demanda que le llega. Un modelo con capacidades (p-mediana capacitada) sería más realista.
 - **Candidatos.** Solo gasolineras, supermercados y centros comerciales de OSM. Puede haber ubicaciones mejores fuera de esa lista, y la calidad de OSM no es uniforme.
+- **Red actual incompleta.** Los 48 cargadores existentes salen de OSM, que no registra ninguno en San Bartolomé de Tirajana ni en Ingenio. La comparación con la red actual es, por tanto, desfavorable para ella.
 - **Parámetros de las metaheurísticas.** Se fijaron con una justificación y con pruebas de pocas semillas, no con un ajuste sistemático. Es posible que otra configuración mejore el recocido o el genético. Además, la comparación se hace con el mismo número de evaluaciones, no con el mismo tiempo de cálculo.
 
 ## 10. Conclusiones y trabajo futuro
