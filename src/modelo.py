@@ -44,3 +44,28 @@ def coste_pmediana(w, t, abiertos):
 def cobertura(w, t, abiertos, umbral_min):
     """Fracción de la población con un cargador abierto a <= umbral_min minutos."""
     return float(w[tiempo_al_mas_cercano(t, abiertos) <= umbral_min].sum() / w.sum())
+
+
+def percentil_ponderado(valores, pesos, q):
+    """Valor que no supera el q % de la POBLACIÓN (no de las secciones)."""
+    orden = np.argsort(valores)
+    acumulado = np.cumsum(pesos[orden]) / pesos.sum()
+    return float(valores[orden][np.searchsorted(acumulado, q / 100)])
+
+
+def indicadores_desde_minutos(w, minutos):
+    """Indicadores de eficiencia y equidad a partir de los minutos de cada
+    sección a su cargador más cercano."""
+    return {
+        "tiempo_medio_min": float(w @ minutos / w.sum()),
+        "cubierto_10min": float(w[minutos <= 10].sum() / w.sum()),
+        "cubierto_15min": float(w[minutos <= 15].sum() / w.sum()),
+        "poblacion_a_mas_de_20min": float(w[minutos > 20].sum() / w.sum()),
+        "percentil_95_min": percentil_ponderado(minutos, w, 95),
+        "tiempo_maximo_min": float(minutos.max()),
+    }
+
+
+def indicadores(w, t, abiertos):
+    """Indicadores de una solución (lista de candidatos abiertos)."""
+    return indicadores_desde_minutos(w, tiempo_al_mas_cercano(t, abiertos))

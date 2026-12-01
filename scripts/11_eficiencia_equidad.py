@@ -22,31 +22,12 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from src.exacto import pmediana_exacta  # noqa: E402
-from src.modelo import cargar_datos, cobertura, coste_pmediana, tiempo_al_mas_cercano  # noqa: E402
+from src.modelo import cargar_datos, cobertura, indicadores  # noqa: E402
 
 PROCESSED = RAIZ / "data" / "processed"
 RESULTS = RAIZ / "results"
 FIGURAS = RAIZ / "figures"
 UMBRAL_MIN = 10
-
-
-def percentil_ponderado(valores, pesos, q):
-    """Tiempo que no supera el q % de la POBLACIÓN (no de las secciones)."""
-    orden = np.argsort(valores)
-    acumulado = np.cumsum(pesos[orden]) / pesos.sum()
-    return float(valores[orden][np.searchsorted(acumulado, q / 100)])
-
-
-def indicadores(w, t, abiertos):
-    minutos = tiempo_al_mas_cercano(t, abiertos)
-    return {
-        "tiempo_medio_min": coste_pmediana(w, t, abiertos),
-        "cubierto_10min": cobertura(w, t, abiertos, 10),
-        "cubierto_15min": cobertura(w, t, abiertos, 15),
-        "poblacion_a_mas_de_20min": float(w[minutos > 20].sum() / w.sum()),
-        "percentil_95_min": percentil_ponderado(minutos, w, 95),
-        "tiempo_maximo_min": float(minutos.max()),
-    }
 
 
 def parte_a(w, t):
