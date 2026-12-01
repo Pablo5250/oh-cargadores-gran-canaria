@@ -132,6 +132,34 @@ devolver el mejor visto
 ## 11. Uso de la inteligencia artificial
 [Los tres] Cada uno su parte: herramientas, para qué, ejemplos de peticiones, errores detectados y valoración.
 
+### Joel López Guillén
+
+**Herramienta.** Claude Code (aplicación de escritorio, modelo Claude Opus 5.5, de Anthropic), con acceso al repositorio en mi ordenador: podía leer y escribir ficheros, ejecutar Python y git, y buscar en la web.
+
+**Para qué la usé.**
+
+- **Preparar el entorno**: clonar el repositorio, crear el entorno virtual y comprobar que los datos cargaban y que el óptimo de Pablo se reproducía con `src/modelo.py`.
+- **Entender antes de programar**: le pedí que me explicara `src/modelo.py`, el recocido simulado y el algoritmo genético aplicados a nuestro problema antes de escribir código.
+- **Implementación y tests**: escribió `recocido_simulado` y `algoritmo_genetico` en `src/metaheuristicas.py` y sus tests en `tests/test_metaheuristicas.py`. Primero los tests y después el código.
+- **Diagnóstico**: medir por qué cada método quedaba lejos del óptimo, antes de cambiar nada.
+- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3 y 5.3, que después revisé.
+- **Git**: los commits y los pull requests de mi rama.
+
+**Ejemplos de peticiones.**
+
+- «Explícame `src/modelo.py` y los datos» y «explícame el recocido simulado aplicado a este problema antes de programarlo».
+- «Prográmalo», tras la explicación, con la condición de seguir la forma común y sacar toda la aleatoriedad de `rng`.
+- «Arréglalo», cuando me propuso evitar que el genético evaluara soluciones repetidas.
+
+**Errores detectados.**
+
+- **Recocido**: el primer diseño calibraba la temperatura final con la media de los empeoramientos y quedaba a un 4–6 % del óptimo. Al medir la distribución de los empeoramientos vimos que, al final de la ejecución, un empeoramiento pequeño se seguía aceptando casi la mitad de las veces. Lo corregimos calibrando con el empeoramiento mínimo (apartado 5.3). Antes descartamos otra hipótesis suya: que la causa fuera la temperatura inicial.
+- **Genético**: la primera versión era válida pero claramente peor que el recocido. Al contar las evaluaciones, alrededor del 80 % eran soluciones repetidas (convergencia prematura). La corrección fue decisión mía, entre arreglarlo o dejarlo como resultado para la discusión.
+- **Comprobaciones**: cada resultado se contrastó con el óptimo exacto de Pablo (ningún método puede bajar de él) y con la línea base aleatoria.
+- **Fuentes de los números**: la IA avisó de que algunas cifras de desarrollo no estaban en `results/`, lo que va contra una norma del grupo.
+
+**Valoración.** Me ayudó sobre todo a entender los métodos y a medir antes de cambiar nada: los dos errores más importantes salieron de medir, no de suponer. Aun así, su primer diseño del recocido tenía un fallo que no habría visto sin comparar con el óptimo, así que sus propuestas hay que verificarlas siempre. He revisado el código y el texto para poder explicar cada decisión.
+
 ## 12. Referencias
 
 - Alp, O., Erkut, E. y Drezner, Z. (2003). An efficient genetic algorithm for the p-median problem. *Annals of Operations Research*, 122, 21–42. https://doi.org/10.1023/A:1026130003508
