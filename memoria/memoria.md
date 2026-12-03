@@ -151,7 +151,7 @@ El paso $k$ prueba los $|J|-(k-1)$ candidatos cerrados, así que en total hace $
 
 Decisiones de diseño:
 
-- **Determinista.** `rng` solo deshace empates, que con costes reales no se dan. Con cualquier semilla se obtiene la misma solución, y por eso en el apartado 8.2 sus 30 ejecuciones son idénticas.
+- **Determinista.** `rng` solo deshace empates entre candidatos con el mismo coste, y con nuestros datos no se ha dado ninguno: con todas las semillas se obtiene la misma solución, y por eso en el apartado 8.2 sus 30 ejecuciones son idénticas.
 - **Historial.** Las primeras evaluaciones corresponden a soluciones incompletas, con menos de $p$ cargadores. Se guardan igualmente: como abrir un cargador más nunca empeora el coste, la curva baja siempre y termina en el coste final. Por eso la voraz entra en la figura de convergencia con gaps superiores al 100 %.
 - **Presupuesto insuficiente.** Si `max_evals` no alcanza para los $p$ pasos, los cargadores que faltan se eligen al azar y se reserva una evaluación para calcular el coste de esa solución. Con 20.000 evaluaciones no ocurre nunca.
 
@@ -317,7 +317,7 @@ La figura muestra, para cada método, la mediana de las 30 ejecuciones y la band
 
 - **BL-azar es la que baja más rápido.** Con $p=10$, su mediana está por debajo del 1 % a las 1.900 evaluaciones y en el óptimo a las 2.800. Con $p=30$ baja del 1 % a las 7.200 evaluaciones, antes que cualquier otro método.
 - **La voraz** empieza muy arriba, con gaps superiores al 100 %, porque sus primeras evaluaciones son soluciones incompletas. Su curva queda plana cuando termina. BL-voraz sigue su misma curva hasta ese momento y a partir de ahí mejora.
-- **El AG es el que mejor empieza, pero se estanca.** Con 1.000 evaluaciones tiene la menor mediana con $p=20$ y $p=30$ (9,4 % y 10,6 %, frente a 14,4 % y 20,9 % de BL-azar), pero después mejora despacio y termina por detrás de RS.
+- **El AG es el que mejor empieza, pero se estanca.** Con 1.000 evaluaciones tiene la menor mediana con $p=20$ y $p=30$ (9,4 % y 10,6 %, frente a 14,4 % y 20,9 % de BL-azar), pero después mejora despacio y termina por detrás de RS en mediana (la diferencia solo es significativa con $p=30$; ver los tests).
 - **El RS avanza despacio hasta el último tercio del presupuesto.** Con $p=10$, su mediana sigue en el 12,3 % a las 5.000 evaluaciones y no baja del 1 % hasta las 14.000. Es lo esperable: mientras la temperatura es alta acepta muchos empeoramientos. Su curva sigue bajando en la evaluación 20.000, lo que indica que con más presupuesto todavía mejoraría.
 - **El azar** apenas mejora tras las primeras evaluaciones: pasa del 18,9 % al 14,0 % de mediana entre las 1.000 y las 20.000 evaluaciones con $p=10$.
 
@@ -328,7 +328,7 @@ Las 30 ejecuciones de cada método son **muestras independientes**: cada $p$ es 
 1. **Kruskal-Wallis** (Kruskal y Wallis, 1952) comprueba si algún método se distribuye de forma distinta a los demás.
 2. **Test de suma de rangos de Wilcoxon**, equivalente al test U de Mann-Whitney (Wilcoxon, 1945; Mann y Whitney, 1947), bilateral, para cada una de las 15 parejas de métodos.
 3. **Corrección de Holm** (Holm, 1979) sobre esas 15 comparaciones. Haciendo 15 tests al 5 % sin corregir, la probabilidad de obtener algún falso positivo sería muy alta.
-4. **Tamaño del efecto $\hat A_{12}$** de Vargha y Delaney (2000), adaptado a minimización: la probabilidad de que una ejecución del método A dé menor coste que una del método B, contando los empates como medio. $\hat A_{12} = 0{,}5$ significa que no hay diferencia. Completa al p-valor, que con 30 ejecuciones puede salir significativo para diferencias muy pequeñas. Arcuri y Briand (2011) recomiendan esta combinación de test U y $\hat A_{12}$ para comparar algoritmos aleatorizados.
+4. **Tamaño del efecto $\hat A_{12}$** de Vargha y Delaney (2000), adaptado a minimización: la probabilidad de que una ejecución del método A dé menor coste que una del método B, contando los empates como medio. $\hat A_{12} = 0{,}5$ significa que no hay diferencia; Vargha y Delaney consideran el efecto pequeño a partir de 0,56, mediano a partir de 0,64 y grande a partir de 0,71 (y simétricamente por debajo de 0,5). Completa al p-valor, que con 30 ejecuciones puede salir significativo para diferencias muy pequeñas. Arcuri y Briand (2011) recomiendan esta combinación de test U y $\hat A_{12}$ para comparar algoritmos aleatorizados.
 
 Se usa $\alpha = 0{,}05$. Kruskal-Wallis rechaza que todos los métodos sean iguales en los tres casos ($H$ = 149, 135 y 149; $p < 10^{-26}$). Por parejas:
 
@@ -348,7 +348,7 @@ Se usa $\alpha = 0{,}05$. Kruskal-Wallis rechaza que todos los métodos sean igu
 
 Conclusiones de los tests:
 
-- **Las dos búsquedas locales son significativamente mejores que RS y que AG en los tres valores de $p$**, con efectos de medianos a grandes ($\hat A_{12}$ entre 0,69 y 0,95).
+- **Las dos búsquedas locales son significativamente mejores que RS y que AG en los tres valores de $p$**, con efectos de medianos a grandes ($\hat A_{12}$ entre 0,69 y 0,95; grandes en 10 de las 12 comparaciones; las dos medianas son las de RS con $p=20$, 0,691 y 0,705 sin redondear).
 - **La solución de partida solo importa con $p=30$**, y entonces es mejor empezar al azar: la voraz consume 8.385 evaluaciones y deja menos presupuesto a la búsqueda. Con $p=10$ y $p=20$, la diferencia entre BL-azar y BL-voraz no es significativa, aunque sus medias sean distintas.
 - **RS y AG solo se distinguen con $p=30$**, a favor de RS.
 - **Las diferencias son significativas, pero pequeñas en términos absolutos.** La mayor entre métodos de mejora, BL-azar frente a AG con $p=30$, es de 0,73 puntos de gap: unos 1,6 segundos de viaje medio por habitante. Además, estos resultados valen para este presupuesto y estos parámetros. El apartado 9 discute por qué.
@@ -377,21 +377,23 @@ Conclusiones de los tests:
 - **Implementación**: escribió `busqueda_aleatoria`, `voraz` y `busqueda_local` en `src/heuristicas.py` y los scripts `10_experimentos.py` y `12_graficas.py`. Cada método se probó con scripts de comprobación aparte: presupuesto, historial, reproducibilidad con semillas y que ningún coste bajara del óptimo.
 - **Estadística**: propuso los tests no emparejados (Kruskal-Wallis, Mann-Whitney, Holm y $\hat A_{12}$) y me explicó por qué no encajaban el Wilcoxon emparejado ni Friedman.
 - **Gráficas**: generó las figuras, las revisó mirando las imágenes y corrigió lo que fallaba.
-- **Memoria**: redactó un primer borrador de los apartados 5.2 y 8.2 y de esta declaración, con todas las cifras sacadas de `results/`, y verificó las referencias nuevas en Crossref (Holm, 1979, que no tiene DOI, en otra fuente). Después revisé el texto.
+- **Memoria**: redactó un primer borrador de los apartados 5.2 y 8.2 y de esta declaración, con todas las cifras sacadas de `results/`, y verificó las referencias nuevas en Crossref (Holm, 1979, que no tiene DOI, en otra fuente). Después revisamos el texto juntos, apartado por apartado.
+- **Revisión cruzada**: contrastó con `results/` las cifras de la discusión de Joel (apartado 9) y me preparó la lista de lo que no cuadraba para pasársela.
 - **Git**: los commits y los pull requests de mis ramas.
 
 **Ejemplos de peticiones.**
 
-- «Ayúdame a clonar el repositorio y crear el entorno, explícame `src/modelo.py` y los datos y proponme cómo implementar la voraz, paso a paso».
-- «Sí, impleméntala así», tras su propuesta de búsqueda local con primera mejora.
-- «No metas la línea Co-Authored-By en los commits»: la IA la añadía por defecto, y el uso de la IA ya se declara aquí.
-- «Comprueba los cambios y hazlo todo», para relanzar los experimentos con el genético, rehacer gráficas y tests, y redactar mis apartados.
+- «Necesito que ENTIENDA todo lo que hagamos [...] explícame cada paso, ve poco a poco y no hagas nada que no sepa explicar», al empezar.
+- «Empieza por: (1) ayudarme a clonar el repositorio y crear el entorno, (2) explicarme src/modelo.py y los datos, (3) proponerme cómo implementar la voraz, paso a paso».
+- «Sí, impleméntala así», después de leer su propuesta de diseño para la búsqueda local (primera mejora, solución inicial al azar o voraz).
+- Al final, le pedí revisar conmigo, apartado por apartado, el borrador de mis apartados de la memoria antes de entregarlo.
 
 **Errores detectados.**
 
 - **Un falso error que destapó un problema real.** Con $p=30$ saltó la comprobación de que ningún coste puede bajar del óptimo. Al investigarlo vimos que la búsqueda local había encontrado exactamente la solución de Pablo, y que el problema era que `coste_min` está redondeado a seis decimales hacia arriba (3,6273908 → 3,627391). Desde entonces el óptimo se recalcula a partir de la solución (apartado 8.2).
 - **El test previsto no era el adecuado.** El plan del grupo hablaba de Wilcoxon o Friedman, pero cada $p$ es una única instancia y las ejecuciones de métodos distintos no están emparejadas. Se usó la versión de suma de rangos, con corrección de Holm.
 - **Figuras**: en la primera versión de la convergencia, la leyenda tapaba el título, la línea de la voraz quedaba oculta bajo la de BL-voraz (son idénticas hasta que termina la voraz) y el subtítulo se cortaba. Lo vimos al revisar las imágenes y se corrigió.
+- **Borrador de la memoria**: al revisarlo encontramos dos errores suyos. Afirmaba que en la voraz «con costes reales no hay empates», algo que no estaba demostrado (solo lo habíamos observado con nuestros datos). Y contaba 9 efectos grandes de 12 en los tests, cuando con los valores sin redondear son 10. Ambos se corrigieron.
 - **Cifras de otros documentos**: el número de soluciones con $p=10$ es $\binom{294}{10} \approx 1{,}1\cdot10^{18}$ y no $10^{17}$, como aparecía en mi propio enunciado inicial. Tampoco era cierto que la búsqueda local llegara al óptimo «casi siempre»: solo pasa con $p=10$.
 
 **Valoración.** Me ha permitido avanzar rápido sin dejar de entender lo que hacía, porque la IA proponía el diseño y explicaba cada decisión antes de programar. Lo más útil fueron las comprobaciones automáticas: el problema del redondeo apareció porque el código verificaba que ningún resultado bajara del óptimo. Aun así, hay que revisar todo lo que produce: sus primeras figuras tenían fallos y los números siempre hay que contrastarlos con `results/`. He revisado el código y el texto para poder explicar cada decisión.
