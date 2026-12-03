@@ -33,7 +33,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from src.modelo import cargar_datos, coste_pmediana  # noqa: E402
 from src.heuristicas import busqueda_aleatoria, voraz, busqueda_local  # noqa: E402
-from src.metaheuristicas import recocido_simulado  # noqa: E402
+from src.metaheuristicas import recocido_simulado, algoritmo_genetico  # noqa: E402
 
 VALORES_P = (10, 20, 30)
 SEMILLAS = range(30)
@@ -48,7 +48,7 @@ METODOS = {
     "BL-azar": busqueda_local,
     "BL-voraz": partial(busqueda_local, inicial="voraz"),
     "RS": recocido_simulado,
-    # "AG": algoritmo_genetico,  # cuando el genético de Joel esté en main
+    "AG": algoritmo_genetico,
 }
 
 
