@@ -13,7 +13,12 @@ Instrucciones para el grupo (borrar al final):
 -->
 
 ## 1. Resumen
-[Pablo] Menos de 300 palabras.
+
+Este trabajo estudia dónde instalar *p* puntos de recarga de vehículos eléctricos en Gran Canaria para dar el mejor servicio a la población. Con datos abiertos (la población de las 582 secciones censales del Censo 2021, 294 ubicaciones candidatas de OpenStreetMap y una matriz de tiempos en coche calculada sobre la red de carreteras) se formulan dos modelos de localización: la p-mediana, que minimiza el tiempo medio de viaje hasta el cargador más cercano, y la cobertura máxima, que maximiza la población con un cargador a 10 minutos o menos.
+
+Los dos se resuelven de forma exacta mediante programación lineal entera (PuLP y HiGHS) para *p* = 10, 20 y 30. Los óptimos sirven de referencia para comparar cinco métodos aproximados de implementación propia: búsqueda aleatoria, heurística voraz, búsqueda local de Teitz y Bart, recocido simulado y algoritmo genético, con el mismo presupuesto de evaluaciones, 30 semillas y tests no paramétricos. La búsqueda local es la mejor: queda a menos de un 0,5 % del óptimo de media, lo alcanza siempre con *p* = 10, tarda menos de medio segundo y supera de forma significativa al recocido y al genético.
+
+Una extensión con el método de la ε-restricción obtiene el frente de Pareto entre eficiencia y cobertura, y muestra que maximizar la cobertura puede abandonar a las zonas aisladas. Por último, la comparación con los 48 cargadores registrados en OpenStreetMap indica que, bien colocados, el tiempo medio bajaría un 43 %, con la salvedad de que esa fuente está incompleta en el sur de la isla.
 
 ## 2. Introducción y motivación
 
@@ -118,7 +123,23 @@ Resolviéndolo para varios valores de $\varepsilon$, entre la cobertura que alca
 
 ## 5. Métodos
 ### 5.1 Métodos exactos: programación lineal entera
-[Pablo]
+
+Los modelos del apartado 4 se escriben con **PuLP** (Mitchell et al., 2011), una librería de Python para modelar problemas lineales, y se resuelven con **HiGHS** (Huangfu y Hall, 2018), un resolutor de código abierto. HiGHS resuelve los problemas enteros por **ramificación y acotación**: resuelve la relajación lineal (las $y_j$ pueden tomar valores entre 0 y 1), ramifica sobre las variables que salen fraccionarias y descarta las ramas cuya cota no puede mejorar la mejor solución entera encontrada. Cuando la cota y la mejor solución coinciden, el resultado es un **óptimo demostrado**, no solo una buena solución.
+
+Hay tres funciones en `src/exacto.py`:
+
+- `pmediana_exacta(w, t, p)`: el modelo 4.2.
+- `cobertura_exacta(w, t, p, umbral_min)`: el modelo 4.3.
+- `pmediana_exacta(..., cobertura_min=ε)`: el modelo 4.2 con la restricción de cobertura de 4.4 (ε-restricción).
+
+Decisiones de diseño:
+
+- **$x_{ij}$ y $z_i$ continuas.** Como se explicó en el apartado 4, con $y$ binaria la solución óptima es entera de todos modos. Declararlas continuas no cambia el óptimo y reduce mucho el trabajo de la ramificación: solo hay 294 variables enteras.
+- **Secciones no cubribles.** En la cobertura máxima, las secciones sin ningún candidato a 10 minutos o menos no se incluyen en el modelo, porque no pueden contribuir al objetivo.
+- **Límite de tiempo** de 900 s por problema. Si se alcanzara, HiGHS devolvería la mejor solución encontrada y la diferencia con la cota (gap). En todos los casos de este trabajo el resolutor terminó antes con un óptimo demostrado (estado `Optimal`).
+- **Coste recalculado.** El coste de la solución devuelta se vuelve a calcular con `coste_pmediana` (apartado 6), la misma función que usan los métodos aproximados. Así las comparaciones del apartado 8 no dependen del redondeo interno del resolutor.
+
+**Complejidad.** La ramificación y acotación tiene, en el peor caso, coste exponencial en el número de variables enteras: el problema es NP-difícil (apartado 4.5). En la práctica, la relajación lineal de la p-mediana suele estar muy cerca del óptimo entero (ReVelle y Swain, 1970), y por eso el resolutor la cierra en minutos. Lo que más tiempo consume aquí es el tamaño del modelo, con 171.108 variables $x_{ij}$, más que la ramificación. La cobertura máxima, con menos de 900 variables, se resuelve en menos de un segundo.
 ### 5.2 Línea base aleatoria, heurística voraz y búsqueda local (Teitz-Bart)
 
 Los tres métodos están en `src/heuristicas.py` y siguen la forma común del apartado 6: reciben la población $w$, la matriz $t$, el número de cargadores $p$, un generador aleatorio `rng` y un presupuesto `max_evals`, y devuelven los $p$ candidatos abiertos, su coste, las evaluaciones usadas y el historial del mejor coste. Una solución es el conjunto $S$ de los $p$ candidatos abiertos (apartado 4.2), y su coste $f(S)$ se calcula **siempre** con `coste_pmediana` de `src/modelo.py`. Cada llamada cuenta como una evaluación, y ningún método calcula el coste por su cuenta: así el presupuesto significa lo mismo para todos. Una evaluación cuesta $O(|I|\cdot p)$, porque para cada sección se busca el mínimo entre $p$ columnas de $t$.
@@ -203,7 +224,58 @@ Otras decisiones:
 [Joel] Pseudocódigo, parámetros, complejidad y justificación.
 
 ## 6. Implementación
-[Pablo] Organización del repositorio, forma común de los métodos, decisiones de diseño y dificultades.
+
+Todo el código está en Python y se encuentra en el repositorio del proyecto. Las versiones exactas de las librerías están en `requirements.txt`: pandas, GeoPandas, OSMnx, SciPy, PuLP, highspy, Matplotlib y pytest.
+
+### 6.1 Organización
+
+```
+scripts/   01–06  datos: población, mapa, cargadores, candidatos, red de carreteras, matriz de tiempos
+           07     línea base aleatoria inicial
+           08–09  óptimos exactos: p-mediana y cobertura máxima
+           10, 12 experimentos con todos los métodos, gráficas y tests estadísticos
+           11     extensión eficiencia-equidad (frente de Pareto)
+           13     comparación con la red de cargadores actual
+src/       modelo.py         datos, función objetivo e indicadores (común a todos)
+           exacto.py         programación lineal entera (apartado 5.1)
+           heuristicas.py    azar, voraz y búsqueda local (apartado 5.2)
+           metaheuristicas.py  recocido simulado y algoritmo genético (apartado 5.3)
+           red.py            tiempos por la red de carreteras
+tests/     pruebas automáticas de las metaheurísticas (pytest)
+data/      raw/ (descargas, se regeneran) y processed/ (datos listos para usar)
+results/   resultados en CSV;  figures/  figuras;  memoria/  este documento
+```
+
+Los scripts se ejecutan en orden numérico y cada uno lee lo que han dejado los anteriores. Las descargas se guardan en `data/raw/` la primera vez y no se repiten, así que el proyecto se puede reproducir aunque las fuentes cambien o estén caídas.
+
+### 6.2 Forma común de los métodos
+
+Para comparar métodos escritos por personas distintas, todos siguen la misma interfaz:
+
+```python
+def metodo(w, t, p, rng, max_evals=20_000) -> dict(abiertos, coste, evals, historial)
+```
+
+- `w` y `t` son la población y la matriz de tiempos. `p` es el número de cargadores.
+- `rng` es un generador de números aleatorios de NumPy con la semilla ya fijada. Toda la aleatoriedad del método sale de él, así que con la misma semilla se obtiene siempre el mismo resultado.
+- Cada llamada a `coste_pmediana` cuenta como una evaluación, y ningún método puede superar `max_evals`.
+- `historial` guarda el mejor coste encontrado tras cada evaluación, y con él se dibujan las curvas de convergencia.
+
+La función objetivo, `coste_pmediana` en `src/modelo.py`, es la misma para todos y no se reimplementa en ningún método. Así, una evaluación cuesta lo mismo en todos ellos y la comparación por número de evaluaciones es justa.
+
+### 6.3 Trabajo en grupo y control de calidad
+
+- **Ramas y revisión.** Cada miembro trabajó en su propia rama y abrió un *pull request*. Antes de unirlo a la rama principal, otro miembro lo revisó y lo ejecutó por separado, comprobando que las soluciones eran válidas, que se respetaba el presupuesto, que el resultado era reproducible con la misma semilla y que ningún coste bajaba del óptimo exacto.
+- **Pruebas automáticas.** Las metaheurísticas tienen 17 pruebas con pytest (`tests/`), y el script de experimentos verifica cada ejecución al momento (apartado 8.2).
+- **Historial.** El repositorio conserva el historial completo de cambios, con commits desde el 7 de octubre hasta el final del proyecto.
+
+### 6.4 Dificultades encontradas
+
+- **Servicio de OpenStreetMap saturado.** La Overpass API rechazaba las peticiones sin un identificador propio (error 406) y se saturaba a menudo (errores 429, 502 y 504). Se añadió un identificador del proyecto, reintentos con pausas y la caché local de las descargas.
+- **Cambios en PuLP 4.** La versión 4 de PuLP no incluye ningún resolutor y cambió la forma de crear variables y de leer el resultado. Se instaló HiGHS (`highspy`) y se adaptó el código a la nueva interfaz.
+- **Datos del INE.** El servicio de cartografía devuelve juntos los polígonos de distrito y de sección. Sin filtrar los primeros, la población se duplicaba.
+- **Redondeo del óptimo.** Guardar el óptimo con seis decimales hizo que una heurística que encontraba exactamente la solución óptima apareciera con un gap negativo. Desde entonces el óptimo se recalcula a partir de la solución (apartado 8.2).
+- **Tamaño del modelo exacto.** Las 171.108 variables de la p-mediana hacen que construir y resolver cada caso lleve entre 5 y 7 minutos. El frente de Pareto (5 puntos) y el caso $p = 48$ se calcularon en segundo plano.
 
 ## 7. Datos
 
@@ -259,7 +331,31 @@ No hay aprendizaje a partir de datos, así que no se usan particiones de entrena
 
 ## 8. Experimentación y resultados
 ### 8.1 Soluciones exactas
-[Pablo]
+
+`scripts/08_pmediana_exacta.py` y `scripts/09_cobertura_exacta.py` resuelven los dos modelos para $p = 10$, 20 y 30 (resultados en `data/processed/optimo_pmediana.csv` y `optimo_cobertura.csv`). Todos los casos terminaron con un óptimo demostrado. Los tiempos son de un AMD Ryzen 9 5900X con 32 GB de RAM, Windows 11 y Python 3.14, e incluyen construir el modelo.
+
+**Tabla 8.1.1.** Óptimos exactos. La cobertura es la población con un cargador a 10 minutos o menos.
+
+| $p$ | p-mediana: tiempo medio | p-mediana: cobertura | tiempo de cálculo | Cobertura máxima: cobertura | Cobertura máxima: tiempo medio | tiempo de cálculo |
+|---|---|---|---|---|---|---|
+| 10 | **5,71 min** | 88,0 % | 288 s | **90,6 %** | 6,37 min | 0,7 s |
+| 20 | **4,27 min** | 93,5 % | 383 s | **96,4 %** | 5,34 min | 0,8 s |
+| 30 | **3,63 min** | 94,3 % | 402 s | **97,7 %** | 4,96 min | 0,9 s |
+
+Para situar estas cifras:
+
+- **Cota inferior.** Con los 294 candidatos abiertos, el tiempo medio sería de 2,17 min y la cobertura del 97,7 %, que es el máximo alcanzable con estos candidatos: hay secciones sin ningún candidato a 10 minutos o menos. Con $p = 30$, la cobertura máxima ya alcanza ese techo.
+- **Línea base.** La mejor de 1.000 soluciones al azar (`scripts/07`) da 6,72, 5,34 y 4,71 min para $p = 10$, 20 y 30. El óptimo mejora a la mejor solución aleatoria entre un 15 y un 23 %.
+- **Rendimientos decrecientes.** Pasar de 10 a 20 cargadores ahorra 1,44 min de tiempo medio; pasar de 20 a 30, solo 0,64.
+- **Dificultad muy distinta.** La cobertura máxima se resuelve en menos de un segundo, frente a los 5–7 minutos de la p-mediana, porque su modelo es unas 200 veces más pequeño (apartado 4.5).
+
+![p-mediana óptima con p = 10](../figures/pmediana_p10.png)
+
+**Dónde se colocan los cargadores ($p = 10$).** La p-mediana pone dos cargadores en Las Palmas de Gran Canaria, uno en cada uno de estos municipios: Arucas, Gáldar, Santa Brígida, Telde, Ingenio, Santa Lucía de Tirajana (Vecindario) y San Bartolomé de Tirajana (Maspalomas), y **uno en La Aldea de San Nicolás**, en el oeste. La Aldea tiene unos 7.500 habitantes y, sin ese cargador, quedaría a más de 40 minutos de cualquier otro: aunque sea poca población, pesa mucho en el tiempo total. Las secciones de la cumbre quedan a 30–35 minutos.
+
+![Cobertura máxima con p = 10](../figures/cobertura_p10.png)
+
+La cobertura máxima, en cambio, **quita el cargador de La Aldea** y reparte los diez entre la capital (dos), el norte y el interior norte (Gáldar, Firgas, Teror y Santa Brígida), Telde, el sureste (Ingenio y Agüimes) y Maspalomas. Para ella, cubrir a las 7.500 personas de La Aldea vale menos que cubrir a más gente en otras zonas, y que La Aldea quede a 11 minutos o a 57 le da igual, porque en los dos casos "no cuenta". El apartado 8.3 estudia este conflicto.
 ### 8.2 Comparación de métodos
 
 #### Diseño experimental
@@ -353,18 +449,125 @@ Conclusiones de los tests:
 - **RS y AG solo se distinguen con $p=30$**, a favor de RS.
 - **Las diferencias son significativas, pero pequeñas en términos absolutos.** La mayor entre métodos de mejora, BL-azar frente a AG con $p=30$, es de 0,73 puntos de gap: unos 1,6 segundos de viaje medio por habitante. Además, estos resultados valen para este presupuesto y estos parámetros. El apartado 9 discute por qué.
 ### 8.3 Extensión: eficiencia frente a equidad
-[Pablo]
+
+La p-mediana optimiza la **eficiencia** (el tiempo medio) y la cobertura máxima, una forma de **equidad** (que mucha gente tenga un cargador cerca). Este apartado estudia cuánto se pierde en un criterio al optimizar el otro (`scripts/11_eficiencia_equidad.py`; resultados en `results/indicadores_equidad.csv` y `results/frente_pareto_p10.csv`).
+
+#### Indicadores de las soluciones óptimas
+
+**Tabla 8.3.1.** Indicadores de eficiencia y equidad de las soluciones óptimas de cada modelo. El percentil 95 es el tiempo que no supera el 95 % de la población; el tiempo máximo, el de la sección peor atendida.
+
+| $p$ | Modelo | Tiempo medio | Cubierto ≤ 10 min | Cubierto ≤ 15 min | Población a más de 20 min | Percentil 95 | Tiempo máximo |
+|---|---|---|---|---|---|---|---|
+| 10 | p-mediana | **5,71** | 88,0 % | 94,4 % | **2,7 %** | 16,3 | **35,6** |
+| 10 | cobertura máxima | 6,37 | **90,6 %** | **94,8 %** | 2,9 % | **15,6** | 56,7 |
+| 20 | p-mediana | **4,27** | 93,5 % | 96,7 % | 1,4 % | 11,3 | 35,6 |
+| 20 | cobertura máxima | 5,34 | **96,4 %** | **97,5 %** | **1,1 %** | **9,8** | 35,6 |
+| 30 | p-mediana | **3,63** | 94,3 % | 97,9 % | **0,4 %** | 10,4 | **24,4** |
+| 30 | cobertura máxima | 4,96 | **97,7 %** | **98,7 %** | 0,6 % | **9,5** | 25,5 |
+
+Tiempos en minutos; en negrita, el mejor de cada pareja.
+
+- **Cada modelo gana en su criterio.** La cobertura máxima cubre entre 2,6 y 3,4 puntos más de población a 10 minutos, a cambio de entre 0,66 y 1,34 minutos más de tiempo medio.
+- **"Equidad" depende de cómo se mida.** Con $p = 10$, la cobertura máxima deja a más gente cerca y mejora el percentil 95, pero su sección peor atendida está a **56,7 minutos**, frente a 35,6 con la p-mediana: es La Aldea (apartado 8.1). Si equidad significa que mucha gente tenga el servicio cerca, gana la cobertura; si significa que nadie quede abandonado, gana la p-mediana. Ninguno de los dos modelos optimiza este segundo criterio. Para eso haría falta el **p-centro**, que minimiza el tiempo máximo (apartado 10).
+- Con $p = 20$ y 30 hay cargadores suficientes para llegar a toda la isla, y la diferencia en el peor caso casi desaparece.
+
+#### Frente de Pareto ($p = 10$)
+
+Con la ε-restricción (apartado 4.4) se resolvió la p-mediana exigiendo cinco niveles de cobertura mínima, entre el 88,0 % (la de la p-mediana sin restricción) y el 90,6 % (la máxima posible con 10 cargadores). Los cinco puntos son óptimos demostrados.
+
+**Tabla 8.3.2.** Frente de Pareto eficiencia-equidad con $p = 10$.
+
+| Cobertura mínima exigida (ε) | Cobertura obtenida | Tiempo medio | Tiempo máximo |
+|---|---|---|---|
+| 88,0 % | 88,0 % | 5,71 min | 35,6 min |
+| 88,6 % | 88,7 % | 5,75 min | 35,6 min |
+| 89,3 % | 89,5 % | 5,91 min | 35,6 min |
+| 89,9 % | 90,0 % | 6,05 min | 57,9 min |
+| 90,6 % | 90,6 % | 6,24 min | 57,9 min |
+
+![Frente de Pareto eficiencia-equidad con p = 10](../figures/frente_pareto_p10.png)
+
+- **Hay un codo.** Pasar del 88,0 % al 88,7 % de cobertura (unas 6.000 personas más) solo sube el tiempo medio 0,04 minutos. A partir de ahí cada punto de cobertura sale cada vez más caro: el último tramo cuesta 0,19 minutos por 0,6 puntos.
+- **El abandono de La Aldea tiene un umbral.** Hasta el 89,5 % de cobertura, el peor tiempo se mantiene en 35,6 minutos. Para pasar de ahí, el modelo tiene que quitar el cargador del oeste, y el peor tiempo salta a casi una hora. Un planificador que quiera más cobertura sin abandonar a nadie debería quedarse en torno al 89,5 %.
+- **La solución de cobertura máxima del apartado 8.1 está dominada.** Cubre el 90,6 % con 6,37 minutos de tiempo medio, y el último punto del frente cubre lo mismo con **6,24**. Con 10 cargadores hay varias formas de alcanzar la cobertura máxima, y el modelo 4.3, que solo mira la cobertura, eligió una peor en tiempo medio. Es un argumento práctico para la ε-restricción: no presentar a un decisor una solución que otra mejora en todo.
+
 ### 8.4 Comparación con la red de cargadores actual
-[Pablo]
+
+¿Qué tal está colocada la red que existe hoy? `scripts/13_red_actual.py` calcula, con la misma red de carreteras y el mismo método que la matriz del apartado 7.3, el tiempo de cada sección a los **48 cargadores registrados en OpenStreetMap**, y lo compara con 48 cargadores colocados en nuestros candidatos: con el óptimo exacto ($p = 48$, 337 s) y con la búsqueda local BL-voraz (30 semillas).
+
+**Tabla 8.4.1.** Red actual frente a la red optimizada con el mismo número de cargadores (`results/comparacion_red_actual.csv`).
+
+| Red | Tiempo medio | Cubierto ≤ 10 min | Población a más de 20 min | Percentil 95 | Tiempo máximo |
+|---|---|---|---|---|---|
+| Actual (48 en OSM) | 5,25 min | 85,6 % | 1,8 % | 15,2 min | 34,2 min |
+| Óptima exacta (48) | **2,99 min** | **96,5 %** | **0,3 %** | **8,3 min** | **24,4 min** |
+| BL-voraz (48, la mejor de 30 semillas) | 3,01 min | 96,5 % | 0,3 % | 8,3 min | 24,4 min |
+
+![Red actual frente a la red optimizada](../figures/red_actual_vs_optimizada.png)
+
+- **Con los mismos 48 cargadores bien colocados, el tiempo medio bajaría un 43 %** (de 5,25 a 2,99 minutos) y la cobertura a 10 minutos pasaría del 85,6 % al 96,5 %.
+- **Con solo 13 cargadores bien colocados** (encontrados con BL-voraz) ya se iguala el tiempo medio de los 48 actuales: 5,11 minutos frente a 5,25.
+- **La búsqueda local sigue funcionando con $p = 48$**, pero se aleja algo más del óptimo: gap medio del 0,87 % y peor del 1,40 %, frente al 0–0,5 % con $p \le 30$. Coincide con la tendencia del apartado 8.2: cuanto mayor es $p$, mayor es la vecindad y más le cuesta llegar al óptimo con el mismo presupuesto.
+- **La red actual no está diseñada como un conjunto.** Los cargadores se concentran en la capital y el noreste, y el sur y el oeste quedan lejos de todos.
+
+**Matiz importante.** Esta comparación es con la red **registrada en OpenStreetMap**, que no tiene ningún cargador en San Bartolomé de Tirajana (Maspalomas) ni en Ingenio (apartado 7.5). La red real es, casi con seguridad, mejor que la de la tabla, sobre todo en el sur. Las cifras sirven para ilustrar cuánto puede aportar la optimización, no como evaluación de la red real.
 
 ## 9. Discusión
 [Joel] Qué método funciona mejor, cuándo y por qué; limitaciones.
 
 ## 10. Conclusiones y trabajo futuro
-[Pablo]
+
+### Conclusiones
+
+1. **La localización de cargadores en Gran Canaria se puede plantear y resolver como un problema de optimización con datos abiertos.** Con la población del Censo 2021, los puntos de interés y la red de carreteras de OpenStreetMap se ha construido un modelo de 582 secciones y 294 candidatos, con tiempos de viaje reales por carretera. Usar la red, y no la distancia en línea recta, es imprescindible en una isla con barrancos.
+2. **Para este tamaño, el método exacto es viable.** La programación lineal entera da el óptimo demostrado de la p-mediana en 5–7 minutos y el de la cobertura máxima en menos de un segundo, y sirve de referencia para medir los métodos aproximados.
+3. **Entre los métodos aproximados, la búsqueda local de Teitz y Bart es la mejor en este problema.** Con 20.000 evaluaciones queda a menos de un 0,5 % de media del óptimo, lo alcanza en todas las ejecuciones con $p = 10$ y tarda menos de medio segundo. Es significativamente mejor que el recocido simulado y que el algoritmo genético en los tres tamaños, aunque las diferencias absolutas son pequeñas (menos de un punto de gap). La heurística voraz sola se queda a un 1,7–3,8 % y la búsqueda aleatoria, a un 14–24 %.
+4. **Eficiencia y equidad están en conflicto, y "equidad" no tiene una sola definición.** Maximizar la cobertura a 10 minutos aumenta el tiempo medio y puede abandonar a las zonas aisladas: con 10 cargadores, la cobertura máxima deja La Aldea de San Nicolás a casi una hora. El frente de Pareto muestra un codo en torno al 88,7–89,5 % de cobertura, donde se gana población cubierta casi sin perder eficiencia y sin abandonar a nadie.
+5. **La optimización puede aportar mucho a la red real.** Con los mismos 48 cargadores que registra OpenStreetMap, bien colocados, el tiempo medio bajaría un 43 % y la cobertura a 10 minutos pasaría del 86 % al 96 %. Esta comparación sobrestima la mejora, porque OSM no registra los cargadores de Maspalomas ni de Ingenio.
+
+### Trabajo futuro
+
+- **p-centro y modelos de equidad.** Minimizar el tiempo de la sección peor atendida, o combinarlo con la p-mediana, para que ninguna zona quede abandonada.
+- **Capacidad y demanda realista.** Añadir capacidades a los cargadores (p-mediana capacitada) y estimar la demanda con datos de vehículos eléctricos, de desplazamientos diarios y de población turística, muy relevante en el sur.
+- **Tiempos con tráfico** y velocidades reales en lugar de imputadas.
+- **Datos de cargadores más completos**, contrastando OpenStreetMap con otras fuentes como Open Charge Map, para que la comparación con la red actual sea fiable.
+- **Mejores métodos aproximados.** Evaluación incremental de los intercambios, que permitiría muchas más evaluaciones por segundo; multiarranque o búsqueda de vecindad variable a partir de la búsqueda local; y ajuste sistemático de los parámetros del recocido y del genético.
+- **Instancias mayores**, como todo el archipiélago o con más candidatos, donde el método exacto dejaría de ser viable y las heurísticas serían imprescindibles.
+- **Algoritmos evolutivos multiobjetivo** (por ejemplo, NSGA-II) para obtener el frente eficiencia-equidad completo sin resolver un modelo exacto por cada punto.
 
 ## 11. Uso de la inteligencia artificial
 [Los tres] Cada uno su parte: herramientas, para qué, ejemplos de peticiones, errores detectados y valoración.
+
+### Pablo Castillo Garcerá
+
+**Herramienta.** Claude Code (aplicación de escritorio para Windows, modelo Claude Opus 5.5, de Anthropic), con acceso a la carpeta de la asignatura en mi ordenador. Podía leer los PDF de la asignatura, escribir y ejecutar código Python, usar git y buscar en la web. La usé en una misma conversación durante todo el proyecto, del 7 de octubre al 5 de diciembre, en sesiones cortas.
+
+**Para qué la usé.**
+
+- **Elegir el proyecto y planificarlo.** Le pasé el catálogo de propuestas y la guía docente para que me recomendara un proyecto que pudiera hacer bien y que tuviera datos que entendiera. Propuso la D4 aplicada a Gran Canaria. Después preparó un plan de sesiones de una hora repartidas hasta diciembre, y lo fuimos ajustando a mis exámenes y entregas.
+- **Datos.** Buscó las fuentes (el fichero de indicadores del Censo 2021 y el servicio de cartografía del INE, la Overpass API de OpenStreetMap y OSMnx) y escribió los scripts `01` a `06`. Yo comprobé los resultados con lo que conozco de la isla: que la población total fuera la oficial, que la sección de un solo habitante fuera la zona industrial de Arinaga y que los tiempos a Maspalomas, Telde y Tejeda fueran realistas.
+- **Formulación y métodos exactos.** Me explicó la p-mediana, la cobertura máxima y la ε-restricción antes de programarlas, y escribió `src/modelo.py`, `src/exacto.py`, `src/red.py` y los scripts `07`, `08`, `09`, `11` y `13`.
+- **Coordinar el grupo.** Cuando Adrián y Joel se unieron, propuso el reparto, la forma común de los métodos y los mensajes de partida para ellos. Revisó cada *pull request* de mis compañeros ejecutándolo en una copia aparte del repositorio (soluciones válidas, presupuesto, reproducibilidad, que no bajara del óptimo) y comprobó con los datos las cifras de sus apartados.
+- **Memoria y README.** Redactó un primer borrador de mis apartados (1, 2, 4, 5.1, 6, 7, 8.1, 8.3, 8.4 y 10) y del README, con todas las cifras sacadas de `data/processed/` y `results/`. Los revisé antes de darlos por buenos.
+- **Git.** Los commits, la revisión y la unión de las ramas de mis compañeros.
+
+**Ejemplos de peticiones.**
+
+- «Tengo un proyecto que hacer [...] qué idea se te ocurre que podemos elaborar», al empezar, con el catálogo de propuestas.
+- «Quiero que vayamos trabajando de poco en poco», cuando el primer día avanzó demasiado y le pedí repartirlo en sesiones.
+- «Revisa si tengo que hacer algo», al empezar muchas sesiones, para que revisara el repositorio, la agenda y el trabajo de mis compañeros.
+- «Sí, únelo y haz la S12 ahora», tras revisar un *pull request* de Joel.
+
+**Errores detectados.**
+
+- **Formato de los títulos.** Dos veces aplicó el formato de miles (`replace(",", ".")`) a toda la frase en lugar de solo al número, y salía un punto donde iba una coma. Lo vimos al revisar la figura y la salida, y se corrigió.
+- **Supuso cosas que no eran ciertas.** Esperaba que la Overpass API aceptara cualquier petición (devolvía error 406 sin un identificador propio) y escribió el modelo exacto con la interfaz de PuLP que conocía, que había cambiado en la versión 4. En los dos casos el código falló al ejecutarlo y lo adaptó tras consultar la interfaz real.
+- **Una cifra mal en los mensajes al grupo.** Dijo que con $p = 10$ había unas $10^{17}$ soluciones, y esa cifra llegó a los mensajes de partida de mis compañeros. Al escribir la formulación la calculó y son $1{,}1\cdot10^{18}$. Adrián lo detectó también en un apartado de la memoria.
+- **Una predicción equivocada.** Esperaba que la cobertura máxima protegiera a las zonas aisladas, y los resultados mostraron lo contrario (abandona La Aldea). Lo tomamos como resultado del trabajo (apartado 8.3).
+- **Una descripción hecha a ojo.** En el borrador del apartado 8.1 describió dónde caían los cargadores mirando el mapa y le faltaba uno. Al comprobarlo con los datos se corrigió.
+- **Git.** Al corregir el autor de un commit le cambió la hora sin querer, y lo deshizo. Además, varios commits salieron con mi otra cuenta de GitHub porque había cambiado mi configuración de git, y tuvimos que corregir el autor.
+
+**Valoración.** Me ha permitido hacer un proyecto bastante más completo de lo que habría hecho solo, y repartirlo en sesiones a lo largo de dos meses en lugar de hacerlo todo al final. Lo más útil fue que explicara cada paso antes de hacerlo y que comprobara los resultados con datos conocidos o con el óptimo exacto. Lo que más hay que vigilar son las cifras y las afirmaciones: varios errores solo se vieron al contrastarlos con los datos. He revisado el código y el texto para poder explicar cada parte del proyecto.
 
 ### Adrián Rodríguez Pérez
 
@@ -406,10 +609,13 @@ Conclusiones de los tests:
 - Haimes, Y. Y., Lasdon, L. S. y Wismer, D. A. (1971). On a bicriterion formulation of the problems of integrated system identification and system optimization. *IEEE Transactions on Systems, Man, and Cybernetics*, SMC-1(3), 296–297.
 - Hakimi, S. L. (1964). Optimum locations of switching centers and the absolute centers and medians of a graph. *Operations Research*, 12(3), 450–459.
 - Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70. https://www.jstor.org/stable/4615733
+- Huangfu, Q. y Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142.
 - Instituto Nacional de Estadística. *Censo de Población y Viviendas 2021: indicadores por sección censal* y *cartografía de secciones censales 2021*. https://www.ine.es/censos2021/ (consultado el 10 de octubre de 2026).
 - Kariv, O. y Hakimi, S. L. (1979). An algorithmic approach to network location problems. II: The p-medians. *SIAM Journal on Applied Mathematics*, 37(3), 539–560.
 - Kruskal, W. H. y Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621. https://doi.org/10.1080/01621459.1952.10483441
 - Mann, H. B. y Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60. https://doi.org/10.1214/aoms/1177730491
+- Mitchell, S., O'Sullivan, M. y Dunning, I. (2011). *PuLP: A linear programming toolkit for Python*. The University of Auckland.
 - OpenStreetMap contributors (2026). *OpenStreetMap*. Datos con licencia ODbL. https://www.openstreetmap.org
+- ReVelle, C. S. y Swain, R. W. (1970). Central facilities location. *Geographical Analysis*, 2(1), 30–42.
 - Vargha, A. y Delaney, H. D. (2000). A critique and improvement of the CL common language effect size statistics of McGraw and Wong. *Journal of Educational and Behavioral Statistics*, 25(2), 101–132. https://doi.org/10.3102/10769986025002101
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83. https://doi.org/10.2307/3001968
