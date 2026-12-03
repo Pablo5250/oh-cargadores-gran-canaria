@@ -137,7 +137,7 @@ Es la referencia mínima: un método solo aporta algo si la supera con el mismo 
 
 #### Heurística voraz de adición
 
-Es la heurística de adición clásica de los problemas de localización (Kuehn y Hamburger, 1963): se empieza sin cargadores y se abren de uno en uno, eligiendo siempre el que más reduce el coste.
+Se empieza sin cargadores y se abren de uno en uno, eligiendo siempre el que más reduce el coste.
 
 ```
 S ← ∅
@@ -188,7 +188,7 @@ Otras decisiones:
 - **Tolerancia de $10^{-12}$.** Solo se acepta un cambio que baje el coste al menos esa cantidad. Sin tolerancia, dos soluciones con el mismo coste real podrían diferir en $10^{-16}$ por el redondeo, y la búsqueda podría alternar entre ellas sin fin.
 - **Criterio de parada.** La búsqueda termina tras una vuelta completa sin cambios, porque entonces se han evaluado todos los vecinos y se ha comprobado que la solución es un óptimo local (la función lo indica con `optimo_local`). También termina si no quedan $p$ evaluaciones para probar otro candidato. Al llegar a un óptimo local no vuelve a empezar desde otra solución: eso sería otro método (multiarranque).
 - **Solución inicial.** Con `inicial=None` se parte de $p$ candidatos al azar (**BL-azar**). Con `inicial="voraz"` se ejecuta primero la voraz (**BL-voraz**), y sus evaluaciones cuentan dentro del presupuesto, para que la comparación sea justa.
-- **Sin evaluación incremental.** Whitaker (1983) propone actualizar las distancias de forma incremental para evaluar un intercambio mucho más rápido. No se ha usado porque exige calcular el coste fuera de `coste_pmediana`, y entonces una evaluación de la búsqueda local no costaría lo mismo que una de los demás métodos.
+- **Sin evaluación incremental.** Un intercambio se podría evaluar más rápido actualizando solo las distancias de las secciones afectadas, en lugar de recalcular el coste completo. No se ha hecho porque exige calcular el coste fuera de `coste_pmediana`, y entonces una evaluación de la búsqueda local no costaría lo mismo que una de los demás métodos.
 
 **Complejidad.** Una vuelta completa cuesta $p(|J|-p)$ evaluaciones, es decir, $O(p^2\cdot|J|\cdot|I|)$ operaciones. El número de vueltas hasta llegar a un óptimo local no tiene una cota útil a priori; en la práctica lo limita el presupuesto.
 
@@ -328,7 +328,7 @@ Las 30 ejecuciones de cada método son **muestras independientes**: cada $p$ es 
 1. **Kruskal-Wallis** (Kruskal y Wallis, 1952) comprueba si algún método se distribuye de forma distinta a los demás.
 2. **Test de suma de rangos de Wilcoxon**, equivalente al test U de Mann-Whitney (Wilcoxon, 1945; Mann y Whitney, 1947), bilateral, para cada una de las 15 parejas de métodos.
 3. **Corrección de Holm** (Holm, 1979) sobre esas 15 comparaciones. Haciendo 15 tests al 5 % sin corregir, la probabilidad de obtener algún falso positivo sería muy alta.
-4. **Tamaño del efecto $\hat A_{12}$** de Vargha y Delaney (2000), adaptado a minimización: la probabilidad de que una ejecución del método A dé menor coste que una del método B, contando los empates como medio. $\hat A_{12} = 0{,}5$ significa que no hay diferencia; Vargha y Delaney consideran el efecto pequeño a partir de 0,56, mediano a partir de 0,64 y grande a partir de 0,71 (y simétricamente por debajo de 0,5). Completa al p-valor, que con 30 ejecuciones puede salir significativo para diferencias muy pequeñas. Arcuri y Briand (2011) recomiendan esta combinación de test U y $\hat A_{12}$ para comparar algoritmos aleatorizados.
+4. **Tamaño del efecto $\hat A_{12}$** de Vargha y Delaney (2000), adaptado a minimización: la probabilidad de que una ejecución del método A dé menor coste que una del método B, contando los empates como medio. $\hat A_{12} = 0{,}5$ significa que no hay diferencia, y cuanto más se aleja de 0,5, mayor es. Completa al p-valor, que con 30 ejecuciones puede salir significativo para diferencias muy pequeñas.
 
 Se usa $\alpha = 0{,}05$. Kruskal-Wallis rechaza que todos los métodos sean iguales en los tres casos ($H$ = 149, 135 y 149; $p < 10^{-26}$). Por parejas:
 
@@ -348,7 +348,7 @@ Se usa $\alpha = 0{,}05$. Kruskal-Wallis rechaza que todos los métodos sean igu
 
 Conclusiones de los tests:
 
-- **Las dos búsquedas locales son significativamente mejores que RS y que AG en los tres valores de $p$**, con efectos de medianos a grandes ($\hat A_{12}$ entre 0,69 y 0,95; grandes en 10 de las 12 comparaciones; las dos medianas son las de RS con $p=20$, 0,691 y 0,705 sin redondear).
+- **Las dos búsquedas locales son significativamente mejores que RS y que AG en los tres valores de $p$**, con $\hat A_{12}$ entre 0,69 y 0,95: tomando al azar una ejecución de cada método, la búsqueda local da menor coste entre el 69 % y el 95 % de las veces.
 - **La solución de partida solo importa con $p=30$**, y entonces es mejor empezar al azar: la voraz consume 8.385 evaluaciones y deja menos presupuesto a la búsqueda. Con $p=10$ y $p=20$, la diferencia entre BL-azar y BL-voraz no es significativa, aunque sus medias sean distintas.
 - **RS y AG solo se distinguen con $p=30$**, a favor de RS.
 - **Las diferencias son significativas, pero pequeñas en términos absolutos.** La mayor entre métodos de mejora, BL-azar frente a AG con $p=30$, es de 0,73 puntos de gap: unos 1,6 segundos de viaje medio por habitante. Además, estos resultados valen para este presupuesto y estos parámetros. El apartado 9 discute por qué.
@@ -377,7 +377,7 @@ Conclusiones de los tests:
 - **Implementación**: escribió `busqueda_aleatoria`, `voraz` y `busqueda_local` en `src/heuristicas.py` y los scripts `10_experimentos.py` y `12_graficas.py`. Cada método se probó con scripts de comprobación aparte: presupuesto, historial, reproducibilidad con semillas y que ningún coste bajara del óptimo.
 - **Estadística**: propuso los tests no emparejados (Kruskal-Wallis, Mann-Whitney, Holm y $\hat A_{12}$) y me explicó por qué no encajaban el Wilcoxon emparejado ni Friedman.
 - **Gráficas**: generó las figuras, las revisó mirando las imágenes y corrigió lo que fallaba.
-- **Memoria**: redactó un primer borrador de los apartados 5.2 y 8.2 y de esta declaración, con todas las cifras sacadas de `results/`, y verificó las referencias nuevas en Crossref (Holm, 1979, que no tiene DOI, en otra fuente). Después revisamos el texto juntos, apartado por apartado.
+- **Memoria**: redactó un primer borrador de los apartados 5.2 y 8.2 y de esta declaración, con todas las cifras sacadas de `results/`, y verificó en Crossref que las referencias nuevas existen y que sus datos son correctos (Holm, 1979, que no tiene DOI, en otra fuente). Solo se citan para los métodos que aplicamos. Después revisamos el texto juntos, apartado por apartado.
 - **Revisión cruzada**: contrastó con `results/` las cifras de la discusión de Joel (apartado 9) y me preparó la lista de lo que no cuadraba para pasársela.
 - **Git**: los commits y los pull requests de mis ramas.
 
@@ -393,14 +393,13 @@ Conclusiones de los tests:
 - **Un falso error que destapó un problema real.** Con $p=30$ saltó la comprobación de que ningún coste puede bajar del óptimo. Al investigarlo vimos que la búsqueda local había encontrado exactamente la solución de Pablo, y que el problema era que `coste_min` está redondeado a seis decimales hacia arriba (3,6273908 → 3,627391). Desde entonces el óptimo se recalcula a partir de la solución (apartado 8.2).
 - **El test previsto no era el adecuado.** El plan del grupo hablaba de Wilcoxon o Friedman, pero cada $p$ es una única instancia y las ejecuciones de métodos distintos no están emparejadas. Se usó la versión de suma de rangos, con corrección de Holm.
 - **Figuras**: en la primera versión de la convergencia, la leyenda tapaba el título, la línea de la voraz quedaba oculta bajo la de BL-voraz (son idénticas hasta que termina la voraz) y el subtítulo se cortaba. Lo vimos al revisar las imágenes y se corrigió.
-- **Borrador de la memoria**: al revisarlo encontramos dos errores suyos. Afirmaba que en la voraz «con costes reales no hay empates», algo que no estaba demostrado (solo lo habíamos observado con nuestros datos). Y contaba 9 efectos grandes de 12 en los tests, cuando con los valores sin redondear son 10. Ambos se corrigieron.
+- **Borrador de la memoria**: al revisarlo encontramos dos errores suyos. Afirmaba que en la voraz «con costes reales no hay empates», algo que no estaba demostrado (solo lo habíamos observado con nuestros datos). Y al clasificar el tamaño de los efectos en los tests contó mal (9 grandes de 12, cuando eran 10). Además, citaba tres referencias a las que atribuía contenido que no habíamos consultado, y presentaba unos umbrales para clasificar el tamaño del efecto sin haberlos comprobado en el artículo original. Corregimos lo primero y quitamos las referencias y los umbrales.
 - **Cifras de otros documentos**: el número de soluciones con $p=10$ es $\binom{294}{10} \approx 1{,}1\cdot10^{18}$ y no $10^{17}$, como aparecía en mi propio enunciado inicial. Tampoco era cierto que la búsqueda local llegara al óptimo «casi siempre»: solo pasa con $p=10$.
 
 **Valoración.** Me ha permitido avanzar rápido sin dejar de entender lo que hacía, porque la IA proponía el diseño y explicaba cada decisión antes de programar. Lo más útil fueron las comprobaciones automáticas: el problema del redondeo apareció porque el código verificaba que ningún resultado bajara del óptimo. Aun así, hay que revisar todo lo que produce: sus primeras figuras tenían fallos y los números siempre hay que contrastarlos con `results/`. He revisado el código y el texto para poder explicar cada decisión.
 
 ## 12. Referencias
 
-- Arcuri, A. y Briand, L. (2011). A practical guide for using statistical tests to assess randomized algorithms in software engineering. En *Proceedings of the 33rd International Conference on Software Engineering (ICSE '11)*, 1–10. https://doi.org/10.1145/1985793.1985795
 - Boeing, G. (2017). OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks. *Computers, Environment and Urban Systems*, 65, 126–139.
 - Church, R. y ReVelle, C. (1974). The maximal covering location problem. *Papers of the Regional Science Association*, 32(1), 101–118.
 - Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik*, 1, 269–271.
@@ -410,9 +409,7 @@ Conclusiones de los tests:
 - Instituto Nacional de Estadística. *Censo de Población y Viviendas 2021: indicadores por sección censal* y *cartografía de secciones censales 2021*. https://www.ine.es/censos2021/ (consultado el 10 de octubre de 2026).
 - Kariv, O. y Hakimi, S. L. (1979). An algorithmic approach to network location problems. II: The p-medians. *SIAM Journal on Applied Mathematics*, 37(3), 539–560.
 - Kruskal, W. H. y Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621. https://doi.org/10.1080/01621459.1952.10483441
-- Kuehn, A. A. y Hamburger, M. J. (1963). A heuristic program for locating warehouses. *Management Science*, 9(4), 643–666. https://doi.org/10.1287/mnsc.9.4.643
 - Mann, H. B. y Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60. https://doi.org/10.1214/aoms/1177730491
 - OpenStreetMap contributors (2026). *OpenStreetMap*. Datos con licencia ODbL. https://www.openstreetmap.org
 - Vargha, A. y Delaney, H. D. (2000). A critique and improvement of the CL common language effect size statistics of McGraw and Wong. *Journal of Educational and Behavioral Statistics*, 25(2), 101–132. https://doi.org/10.3102/10769986025002101
-- Whitaker, R. A. (1983). A fast algorithm for the greedy interchange for large-scale clustering and median location problems. *INFOR: Information Systems and Operational Research*, 21(2), 95–108. https://doi.org/10.1080/03155986.1983.11731889
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83. https://doi.org/10.2307/3001968
