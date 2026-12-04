@@ -51,7 +51,7 @@ Decidir dónde instalar *p* puntos de recarga entre un conjunto de ubicaciones c
 
 En este trabajo usamos la p-mediana como modelo principal y la cobertura máxima como segundo criterio, y estudiamos el compromiso entre ambos (apartado 8.3).
 
-**Complejidad.** Kariv y Hakimi (1979) demostraron que la p-mediana en un grafo general es NP-difícil. Para nuestro tamaño (294 candidatos), con *p* = 10 hay del orden de 10¹⁷ soluciones posibles, de modo que la enumeración es inviable. La programación entera sí resuelve nuestras instancias de forma exacta (apartado 8.1), pero el tiempo crece rápidamente con el tamaño, y eso justifica estudiar heurísticas.
+**Complejidad.** Kariv y Hakimi (1979) demostraron que la p-mediana en un grafo general es NP-difícil. Para nuestro tamaño (294 candidatos), con *p* = 10 hay C(294, 10) ≈ 1,1·10¹⁸ soluciones posibles, de modo que la enumeración es inviable. La programación entera sí resuelve nuestras instancias de forma exacta (apartado 8.1), pero el tiempo crece rápidamente con el tamaño, y eso justifica estudiar heurísticas.
 
 **Métodos heurísticos.** La heurística de intercambio de vértices de Teitz y Bart (1968) —cerrar una instalación abierta y abrir una cerrada mientras mejore el coste— sigue siendo la referencia de búsqueda local para la p-mediana. Su limitación es que se detiene en el primer óptimo local. Las metaheurísticas tratan de escapar de esos óptimos locales; la revisión de Mladenović, Brimberg, Hansen y Moreno-Pérez (2007) recoge su aplicación a la p-mediana (recocido simulado, búsqueda tabú, algoritmos genéticos, búsqueda de vecindad variable, entre otras) y señala que la estructura de vecindario y la búsqueda local son claves en su rendimiento. En concreto:
 
@@ -265,7 +265,7 @@ devolver mejor
 | Enfriamiento | geométrico, *T* ← α·*T* | α = (*T_f*/*T₀*)^(1/*n*) hace que el enfriamiento ocupe exactamente el presupuesto, sea cual sea `max_evals`. |
 | Calibración | 100 evaluaciones | Cuentan dentro del presupuesto (0,5 % de 20.000). |
 
-La elección de *T_f* fue una decisión de diseño importante. En una primera versión, *T_f* se calibraba con la media Δ̄, igual que *T₀*. Pero la media la inflan unos pocos intercambios muy malos (cerrar un cargador que da servicio a mucha población). En pruebas durante el desarrollo, con ese *T_f* un empeoramiento pequeño todavía se aceptaba casi la mitad de las veces al final de la ejecución, y el gap medio era del 4–6 %. Calibrar *T_f* con Δmin lo bajó por debajo del 1 %. En los experimentos, cada ejecución tarda de media entre 1,6 y 1,8 s (apartado 8.2).
+La elección de *T_f* fue una decisión de diseño importante. En una primera versión, *T_f* se calibraba con la media Δ̄, igual que *T₀*. Pero la media la inflan unos pocos intercambios muy malos (cerrar un cargador que da servicio a mucha población). En pruebas durante el desarrollo, con ese *T_f* un empeoramiento pequeño todavía se aceptaba casi la mitad de las veces al final de la ejecución, y el gap medio era del 4–6 %. Calibrar *T_f* con Δmin lo bajó por debajo del 1 %. En los experimentos, cada ejecución tarda de media entre 1,5 y 1,8 s (apartado 8.2).
 
 #### Algoritmo genético
 
@@ -588,32 +588,31 @@ Con la ε-restricción (apartado 4.4) se resolvió la p-mediana exigiendo cinco 
 **Matiz importante.** Esta comparación es con la red **registrada en OpenStreetMap**, que no tiene ningún cargador en San Bartolomé de Tirajana (Maspalomas) ni en Ingenio (apartado 7.5). La red real es, casi con seguridad, mejor que la de la tabla, sobre todo en el sur. Las cifras sirven para ilustrar cuánto puede aportar la optimización, no como evaluación de la red real.
 
 ## 9. Discusión
-<!-- PENDIENTE (Joel): sustituir las marcas [AG: …] por las cifras del genético cuando Adrián suba results/experimentos.csv con el AG. -->
-
-Todas las cifras de este apartado salen de `results/experimentos.csv` (30 semillas por método y valor de *p*, presupuesto de 20.000 evaluaciones), `data/processed/optimo_pmediana.csv`, `results/indicadores_equidad.csv`, `results/frente_pareto_p10.csv` y `results/comparacion_red_actual.csv`. El gap es la diferencia relativa con el óptimo exacto.
+Todas las cifras de este apartado salen de `results/resumen_metodos.csv`, `results/tests_estadisticos.csv` (30 semillas por método y valor de *p*, presupuesto de 20.000 evaluaciones), `data/processed/optimo_pmediana.csv`, `results/indicadores_equidad.csv`, `results/frente_pareto_p10.csv` y `results/comparacion_red_actual.csv`. El gap es la diferencia relativa con el óptimo exacto.
 
 **Qué método funciona mejor.** En nuestras instancias, la **búsqueda local de Teitz-Bart** es el mejor método heurístico:
 
 | Gap medio (%) | Azar | Voraz | BL-azar | BL-voraz | RS | AG |
 |---|---|---|---|---|---|---|
-| *p* = 10 | 13,95 | 1,70 | 0,12 | **0,00** | 0,13 | [AG: …] |
-| *p* = 20 | 21,45 | 3,47 | 0,34 | **0,29** | 0,56 | [AG: …] |
-| *p* = 30 | 23,58 | 3,82 | **0,32** | 0,49 | 0,76 | [AG: …] |
+| *p* = 10 | 13,95 | 1,70 | 0,12 | **0,00** | 0,13 | 0,18 |
+| *p* = 20 | 21,45 | 3,47 | 0,34 | **0,29** | 0,56 | 0,67 |
+| *p* = 30 | 23,58 | 3,82 | **0,32** | 0,49 | 0,76 | 1,05 |
 
-- Con *p* = 10, BL-voraz alcanza el óptimo en las 30 ejecuciones y BL-azar en 28. El recocido lo alcanza en 10.
-- Con *p* = 20 y *p* = 30, ningún método llega de forma sistemática al óptimo. Aun así, las dos búsquedas locales quedan por delante del recocido. [AG: posición del genético.]
-- Todos los métodos de mejora quedan por debajo del 1 % de gap medio. Desde el punto de vista práctico, la diferencia entre ellos es de pocas centésimas de minuto por habitante.
+- Con *p* = 10, BL-voraz alcanza el óptimo en las 30 ejecuciones y BL-azar en 28. El genético lo alcanza en 14 y el recocido en 10.
+- Con *p* = 20 y *p* = 30, ningún método llega de forma sistemática al óptimo. Aun así, las dos búsquedas locales quedan por delante de las dos metaheurísticas, con diferencias significativas tras la corrección de Holm en los tres valores de *p* (apartado 8.2).
+- Entre las metaheurísticas, el recocido y el genético no muestran diferencias significativas con *p* = 10 y *p* = 20. Con *p* = 30 el recocido es mejor (Â₁₂ = 0,70).
+- Todos los métodos de mejora quedan en torno al 1 % de gap medio o por debajo. Desde el punto de vista práctico, la diferencia entre ellos es de pocas centésimas de minuto por habitante.
 
 **Por qué gana la búsqueda local aquí.**
 
-- **Tamaño del vecindario.** El vecindario de intercambio tiene *p*·(294 − *p*) soluciones: 2.840 con *p* = 10. Con 20.000 evaluaciones, Teitz-Bart puede recorrerlo entero varias veces y elegir el mejor movimiento. El recocido, en cambio, elige vecinos al azar y gasta parte del presupuesto en aceptar empeoramientos.
+- **Tamaño del vecindario.** El vecindario de intercambio tiene *p*·(294 − *p*) soluciones: 2.840 con *p* = 10. Con 20.000 evaluaciones, la búsqueda local puede recorrerlo de forma sistemática varias veces; como usa primera mejora (apartado 5.2), acepta el primer intercambio que mejora sin evaluar el vecindario completo. Las metaheurísticas, en cambio, eligen vecinos o hijos al azar, y el recocido además gasta parte del presupuesto en aceptar empeoramientos.
 - **Forma del problema.** El paisaje de la p-mediana con estos datos parece tener pocos óptimos locales malos: BL-azar, que parte de soluciones aleatorias, llega al óptimo en 28 de 30 ejecuciones con *p* = 10. Cuando la búsqueda local ya casi no se atasca, la capacidad del recocido para escapar de óptimos locales aporta poco y cuesta evaluaciones.
 - **Crecimiento con *p*.** Con *p* = 30 el vecindario tiene 7.920 soluciones. La columna `optimo_local` de los experimentos indica que ninguna búsqueda local llega a confirmar un óptimo local con *p* = 30 (frente a todas con *p* = 10): el presupuesto se agota antes. Ahí hay margen para que una metaheurística mejore, pero con este presupuesto el recocido no lo aprovecha: la diferencia con BL-azar crece con *p*, tanto en términos relativos (el gap medio del RS es 1,1, 1,67 y 2,37 veces el de BL-azar para *p* = 10, 20 y 30) como absolutos (de 0,01 a 0,44 puntos). Con un vecindario más grande, muestrear vecinos al azar pierde frente a recorrerlo de forma sistemática.
 - **Punto de partida.** La voraz sola queda a un 1,7–3,8 % del óptimo, pero es un buen punto de partida: con *p* = 10, BL-voraz alcanza siempre el óptimo. La línea base aleatoria queda a un 14–24 %, lo que muestra que elegir bien importa mucho.
 
-**Robustez.** El recocido es el método más estable entre ejecuciones: su peor gap es del 0,55 %, 1,41 % y 1,62 % para *p* = 10, 20 y 30. BL-azar puede quedar peor en una mala ejecución (2,06 % de peor gap con *p* = 10), porque depende de la solución inicial. [AG: dispersión del genético.]
+**Robustez.** El método más estable entre ejecuciones es BL-voraz: su peor gap es del 0,00 %, 0,65 % y 1,06 % para *p* = 10, 20 y 30, y tiene la menor desviación típica en los tres casos. Su único componente aleatorio es el orden de exploración, porque siempre parte de la misma solución voraz. El recocido (peor gap 0,55 %, 1,41 % y 1,62 %) y el genético (0,72 %, 1,37 % y 1,78 %) quedan por detrás. BL-azar es el que más puede fallar en una mala ejecución con *p* = 10 (2,06 % de peor gap), porque depende de la solución inicial.
 
-**Heurísticas frente al método exacto.** La programación entera da el óptimo garantizado, pero tarda entre 288 y 402 s según *p*. Las heurísticas tardan menos de 3 s de media y quedan a menos de un 1 % del óptimo. Para esta isla y estos tamaños, el método exacto es viable y es la referencia correcta. Las heurísticas serían necesarias con más candidatos, con más secciones (por ejemplo, todo el archipiélago) o para análisis que requieran resolver el problema muchas veces.
+**Heurísticas frente al método exacto.** La programación entera da el óptimo garantizado, pero tarda entre 288 y 402 s según *p*. Las heurísticas tardan, de media, unos 3 s como mucho (el más lento es el genético con *p* = 30: 3,13 s) y quedan en torno al 1 % del óptimo o por debajo. Para esta isla y estos tamaños, el método exacto es viable y es la referencia correcta. Las heurísticas serían necesarias con más candidatos, con más secciones (por ejemplo, todo el archipiélago) o para análisis que requieran resolver el problema muchas veces.
 
 **Eficiencia frente a equidad.** Minimizar el tiempo medio no es lo mismo que servir bien a todos:
 
@@ -750,6 +749,12 @@ Es decir, la red actual está lejos de lo que permitiría una localización opti
 - **Genético**: la primera versión era válida pero claramente peor que el recocido. Al contar las evaluaciones, alrededor del 80 % eran soluciones repetidas (convergencia prematura). La corrección fue decisión mía, entre arreglarlo o dejarlo como resultado para la discusión.
 - **Comprobaciones**: cada resultado se contrastó con el óptimo exacto de Pablo (ningún método puede bajar de él) y con la línea base aleatoria.
 - **Fuentes de los números**: la IA avisó de que algunas cifras de desarrollo no estaban en `results/`, lo que va contra una norma del grupo.
+- **Errores en la discusión, detectados por mis compañeros**:
+  - Pablo vio que la IA había sacado una conclusión al revés: decía que la diferencia entre búsqueda local y recocido se reducía al crecer *p*, cuando crece.
+  - Adrián encontró cinco afirmaciones que no cuadraban con los datos o con el resto de la memoria: que la búsqueda local elegía el mejor movimiento (usa primera mejora), que el recocido era el método más estable (lo es BL-voraz), dos tiempos de ejecución y el número de soluciones con *p* = 10 (1,1·10¹⁸, no 10¹⁷).
+  - Al corregirlo, la IA encontró otro fallo propio: con el genético, ya no todos los métodos quedaban por debajo del 1 % de gap.
+
+  Lo corregí todo tras comprobarlo con `results/`. La lección es que las afirmaciones de la IA sobre los datos hay que contrastarlas siempre con los CSV, no solo las cifras.
 
 **Valoración.** Me ayudó sobre todo a entender los métodos y a medir antes de cambiar nada: los dos errores más importantes salieron de medir, no de suponer. Aun así, su primer diseño del recocido tenía un fallo que no habría visto sin comparar con el óptimo, así que sus propuestas hay que verificarlas siempre. He revisado el código y el texto para poder explicar cada decisión.
 
