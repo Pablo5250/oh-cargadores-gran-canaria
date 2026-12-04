@@ -47,7 +47,7 @@ En este trabajo usamos la p-mediana como modelo principal y la cobertura máxima
 **Métodos heurísticos.** La heurística de intercambio de vértices de Teitz y Bart (1968) —cerrar una instalación abierta y abrir una cerrada mientras mejore el coste— sigue siendo la referencia de búsqueda local para la p-mediana. Su limitación es que se detiene en el primer óptimo local. Las metaheurísticas tratan de escapar de esos óptimos locales; la revisión de Mladenović, Brimberg, Hansen y Moreno-Pérez (2007) recoge su aplicación a la p-mediana (recocido simulado, búsqueda tabú, algoritmos genéticos, búsqueda de vecindad variable, entre otras) y señala que la estructura de vecindario y la búsqueda local son claves en su rendimiento. En concreto:
 
 - El **recocido simulado** (Kirkpatrick, Gelatt y Vecchi, 1983) acepta empeoramientos con una probabilidad que decrece con una «temperatura». Murray y Church (1996) lo aplicaron a la p-mediana y a la cobertura máxima y lo compararon con una heurística de intercambio.
-- Los **algoritmos genéticos** (Holland, 1975) hacen evolucionar una población de soluciones mediante selección, cruce y mutación. Alp, Erkut y Drezner (2003) propusieron uno específico para la p-mediana cuyo cruce parte de la unión de las instalaciones de los dos padres; con él obtuvieron soluciones a menos de un 0,1 % del óptimo en el 85 % de sus 80 problemas de prueba.
+- Los **algoritmos genéticos** (Holland, 1975) hacen evolucionar una población de soluciones mediante selección, cruce y mutación. Alp, Erkut y Drezner (2003) propusieron uno específico para la p-mediana cuyo cruce parte de la unión de las instalaciones de los dos padres y se apoya en una heurística voraz; según sus autores, obtiene buenas soluciones en poco tiempo.
 
 **Aplicación a puntos de recarga.** Los modelos de localización se han usado para planificar redes de recarga de vehículos eléctricos. Por ejemplo, Frade, Ribeiro, Gonçalves y Antunes (2011) aplicaron un modelo de cobertura máxima para situar cargadores en un barrio de Lisboa. Nuestro trabajo aplica las mismas herramientas a escala insular, sobre la red de carreteras real de Gran Canaria y la población del Censo 2021.
 
@@ -113,7 +113,7 @@ Una sección cuenta como cubierta solo si hay algún cargador instalado en $N_i$
 
 ### 4.4 Eficiencia frente a equidad: ε-restricción
 
-Para estudiar el conflicto entre los dos objetivos se usa el método de la ε-restricción: se minimiza el tiempo medio (4.2) añadiendo como restricción que la población cubierta a $T$ minutos sea al menos una fracción $\varepsilon$:
+Para estudiar el conflicto entre los dos objetivos se usa el método de la ε-restricción (Haimes, Lasdon y Wismer, 1971): se minimiza el tiempo medio (4.2) añadiendo como restricción que la población cubierta a $T$ minutos sea al menos una fracción $\varepsilon$:
 
 $$
 \sum_{i \in I} w_i\, z_i \;\ge\; \varepsilon\, W, \qquad z_i \le \sum_{j \in N_i} y_j \;\; \forall i \in I .
@@ -147,7 +147,7 @@ Decisiones de diseño:
 - **Límite de tiempo** de 900 s por problema. Si se alcanzara, HiGHS devolvería la mejor solución encontrada y la diferencia con la cota (gap). En todos los casos de este trabajo el resolutor terminó antes con un óptimo demostrado (estado `Optimal`).
 - **Coste recalculado.** El coste de la solución devuelta se vuelve a calcular con `coste_pmediana` (apartado 6), la misma función que usan los métodos aproximados. Así las comparaciones del apartado 8 no dependen del redondeo interno del resolutor.
 
-**Complejidad.** La ramificación y acotación tiene, en el peor caso, coste exponencial en el número de variables enteras: el problema es NP-difícil (apartado 4.5). En la práctica, la relajación lineal de la p-mediana suele estar muy cerca del óptimo entero (ReVelle y Swain, 1970), y por eso el resolutor la cierra en minutos. Lo que más tiempo consume aquí es el tamaño del modelo, con 171.108 variables $x_{ij}$, más que la ramificación. La cobertura máxima, con menos de 900 variables, se resuelve en menos de un segundo.
+**Complejidad.** La ramificación y acotación tiene, en el peor caso, coste exponencial en el número de variables enteras: el problema es NP-difícil (apartado 4.5). En la práctica, la relajación lineal de la p-mediana es muy ajustada: ReVelle y Swain (1970) ya observaron que la mayoría de sus soluciones resultaban enteras sin necesidad de ramificar. Por eso el resolutor la cierra en minutos. Lo que más tiempo consume aquí es el tamaño del modelo, con 171.108 variables $x_{ij}$, más que la ramificación. La cobertura máxima, con menos de 900 variables, se resuelve en menos de un segundo.
 ### 5.2 Línea base aleatoria, heurística voraz y búsqueda local (Teitz-Bart)
 
 Los tres métodos están en `src/heuristicas.py` y siguen la forma común del apartado 6: reciben la población $w$, la matriz $t$, el número de cargadores $p$, un generador aleatorio `rng` y un presupuesto `max_evals`, y devuelven los $p$ candidatos abiertos, su coste, las evaluaciones usadas y el historial del mejor coste. Una solución es el conjunto $S$ de los $p$ candidatos abiertos (apartado 4.2), y su coste $f(S)$ se calcula **siempre** con `coste_pmediana` de `src/modelo.py`. Cada llamada cuenta como una evaluación, y ningún método calcula el coste por su cuenta: así el presupuesto significa lo mismo para todos. Una evaluación cuesta $O(|I|\cdot p)$, porque para cada sección se busca el mínimo entre $p$ columnas de $t$.
@@ -658,7 +658,7 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 
 **Para qué la usé.**
 
-- **Elegir el proyecto y planificarlo.** Le pasé el catálogo de propuestas y la guía docente para que me recomendara un proyecto que pudiera hacer bien y que tuviera datos que entendiera. Propuso la D4 aplicada a Gran Canaria. Después preparó un plan de sesiones de una hora repartidas hasta diciembre, y lo fuimos ajustando a mis exámenes y entregas.
+- **Elegir el proyecto y planificarlo.** Le pasé el catálogo de propuestas y la guía docente y le pedí ideas con mis condiciones: un proyecto individual, interesante y con datos reales que yo pudiera entender, sin datos inventados. Me propuso la D4 aplicada a Gran Canaria, con una alternativa (la C2). La acepté porque cumplía esas condiciones: datos públicos de mi isla que podía comprobar. El primer día avanzó demasiado y le pedí deshacerlo y repartir el trabajo en sesiones cortas, para ir entendiendo cada paso. Con eso preparó un plan de sesiones de una hora hasta diciembre, que fuimos ajustando a mis exámenes y entregas.
 - **Datos.** Buscó las fuentes (el fichero de indicadores del Censo 2021 y el servicio de cartografía del INE, la Overpass API de OpenStreetMap y OSMnx) y escribió los scripts `01` a `06`. Yo comprobé los resultados con lo que conozco de la isla: que la población total fuera la oficial, que la sección de un solo habitante fuera la zona industrial de Arinaga y que los tiempos a Maspalomas, Telde y Tejeda fueran realistas.
 - **Formulación y métodos exactos.** Me explicó la p-mediana, la cobertura máxima y la ε-restricción antes de programarlas, y escribió `src/modelo.py`, `src/exacto.py`, `src/red.py` y los scripts `07`, `08`, `09`, `11` y `13`.
 - **Coordinar el grupo.** Cuando Adrián y Joel se unieron, propuso el reparto, la forma común de los métodos y los mensajes de partida para ellos. Revisó cada *pull request* de mis compañeros ejecutándolo en una copia aparte del repositorio (soluciones válidas, presupuesto, reproducibilidad, que no bajara del óptimo) y comprobó con los datos las cifras de sus apartados.
@@ -752,25 +752,25 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 ## 12. Referencias
 
 - Alp, O., Erkut, E. y Drezner, Z. (2003). An efficient genetic algorithm for the p-median problem. *Annals of Operations Research*, 122, 21–42. https://doi.org/10.1023/A:1026130003508
-- Boeing, G. (2017). OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks. *Computers, Environment and Urban Systems*, 65, 126–139.
+- Boeing, G. (2017). OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex street networks. *Computers, Environment and Urban Systems*, 65, 126–139. https://doi.org/10.1016/j.compenvurbsys.2017.05.004
 - Church, R. y ReVelle, C. (1974). The maximal covering location problem. *Papers of the Regional Science Association*, 32, 101–118. https://doi.org/10.1007/BF01942293
-- Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik*, 1, 269–271.
+- Dijkstra, E. W. (1959). A note on two problems in connexion with graphs. *Numerische Mathematik*, 1, 269–271. https://doi.org/10.1007/BF01386390
 - Frade, I., Ribeiro, A., Gonçalves, G. y Antunes, A. P. (2011). Optimal location of charging stations for electric vehicles in a neighborhood in Lisbon, Portugal. *Transportation Research Record*, 2252, 91–98. https://doi.org/10.3141/2252-12
-- Haimes, Y. Y., Lasdon, L. S. y Wismer, D. A. (1971). On a bicriterion formulation of the problems of integrated system identification and system optimization. *IEEE Transactions on Systems, Man, and Cybernetics*, SMC-1(3), 296–297.
+- Haimes, Y. Y., Lasdon, L. S. y Wismer, D. A. (1971). On a bicriterion formulation of the problems of integrated system identification and system optimization. *IEEE Transactions on Systems, Man, and Cybernetics*, SMC-1(3), 296–297. https://doi.org/10.1109/TSMC.1971.4308298
 - Hakimi, S. L. (1964). Optimum locations of switching centers and the absolute centers and medians of a graph. *Operations Research*, 12(3), 450–459. https://doi.org/10.1287/opre.12.3.450
 - Holland, J. H. (1975). *Adaptation in Natural and Artificial Systems*. University of Michigan Press.
 - Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70. https://www.jstor.org/stable/4615733
-- Huangfu, Q. y Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142.
+- Huangfu, Q. y Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142. https://doi.org/10.1007/s12532-017-0130-5
 - Instituto Nacional de Estadística. *Censo de Población y Viviendas 2021: indicadores por sección censal* y *cartografía de secciones censales 2021*. https://www.ine.es/censos2021/ (consultado el 10 de octubre de 2026).
 - Kariv, O. y Hakimi, S. L. (1979). An algorithmic approach to network location problems. II: The p-medians. *SIAM Journal on Applied Mathematics*, 37(3), 539–560. https://doi.org/10.1137/0137041
 - Kirkpatrick, S., Gelatt, C. D. y Vecchi, M. P. (1983). Optimization by simulated annealing. *Science*, 220(4598), 671–680. https://doi.org/10.1126/science.220.4598.671
 - Kruskal, W. H. y Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621. https://doi.org/10.1080/01621459.1952.10483441
 - Mann, H. B. y Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60. https://doi.org/10.1214/aoms/1177730491
-- Mitchell, S., O'Sullivan, M. y Dunning, I. (2011). *PuLP: A linear programming toolkit for Python*. The University of Auckland.
+- Mitchell, S., O'Sullivan, M. y Dunning, I. (2011). *PuLP: A linear programming toolkit for Python*. Optimization Online. https://optimization-online.org/2011/09/3178/
 - Mladenović, N., Brimberg, J., Hansen, P. y Moreno-Pérez, J. A. (2007). The p-median problem: A survey of metaheuristic approaches. *European Journal of Operational Research*, 179(3), 927–939. https://doi.org/10.1016/j.ejor.2005.05.034
 - Murray, A. T. y Church, R. L. (1996). Applying simulated annealing to location-planning models. *Journal of Heuristics*, 2(1), 31–53. https://doi.org/10.1007/BF00226292
 - OpenStreetMap contributors (2026). *OpenStreetMap*. Datos con licencia ODbL. https://www.openstreetmap.org
-- ReVelle, C. S. y Swain, R. W. (1970). Central facilities location. *Geographical Analysis*, 2(1), 30–42.
+- ReVelle, C. S. y Swain, R. W. (1970). Central facilities location. *Geographical Analysis*, 2(1), 30–42. https://doi.org/10.1111/j.1538-4632.1970.tb00142.x
 - Teitz, M. B. y Bart, P. (1968). Heuristic methods for estimating the generalized vertex median of a weighted graph. *Operations Research*, 16(5), 955–961. https://doi.org/10.1287/opre.16.5.955
 - Vargha, A. y Delaney, H. D. (2000). A critique and improvement of the CL common language effect size statistics of McGraw and Wong. *Journal of Educational and Behavioral Statistics*, 25(2), 101–132. https://doi.org/10.3102/10769986025002101
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, 1(6), 80–83. https://doi.org/10.2307/3001968
