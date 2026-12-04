@@ -669,7 +669,7 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 
 - «Tengo un proyecto que hacer [...] qué idea se te ocurre que podemos elaborar», al empezar, con el catálogo de propuestas.
 - «Revisa si tengo que hacer algo», al empezar muchas sesiones, para que revisara el repositorio, la agenda y el trabajo de mis compañeros.
-- «Sí, únelo y haz la S12 ahora», tras revisar un *pull request* de Joel.
+- «Sí, únelo y haz la S12 ahora», tras revisar el *pull request* de Joel con el recocido simulado. Antes de unir cada parte se comprobaba que encajaba con la de los demás: misma forma común, mismos datos y resultados coherentes con el óptimo exacto. Después seguimos con la sesión 12 del plan, la extensión de eficiencia frente a equidad.
 
 **Errores detectados.**
 
