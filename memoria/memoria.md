@@ -668,7 +668,6 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 **Ejemplos de peticiones.**
 
 - «Tengo un proyecto que hacer [...] qué idea se te ocurre que podemos elaborar», al empezar, con el catálogo de propuestas.
-- «Quiero que vayamos trabajando de poco en poco», cuando el primer día avanzó demasiado y le pedí repartirlo en sesiones.
 - «Revisa si tengo que hacer algo», al empezar muchas sesiones, para que revisara el repositorio, la agenda y el trabajo de mis compañeros.
 - «Sí, únelo y haz la S12 ahora», tras revisar un *pull request* de Joel.
 
