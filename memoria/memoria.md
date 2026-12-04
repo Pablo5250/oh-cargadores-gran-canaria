@@ -331,7 +331,7 @@ La función objetivo, `coste_pmediana` en `src/modelo.py`, es la misma para todo
 
 ### 6.3 Trabajo en grupo y control de calidad
 
-- **Ramas y revisión.** Cada miembro trabajó en su propia rama y abrió un *pull request*. Antes de unirlo a la rama principal, otro miembro lo revisó y lo ejecutó por separado, comprobando que las soluciones eran válidas, que se respetaba el presupuesto, que el resultado era reproducible con la misma semilla y que ningún coste bajaba del óptimo exacto.
+- **Ramas y revisión.** Pablo mantenía la rama principal. Adrián y Joel trabajaron cada uno en su propia rama y abrieron un *pull request* por cada parte. Antes de unirlo, Pablo lo revisó y lo ejecutó por separado, comprobando que las soluciones eran válidas, que se respetaba el presupuesto, que el resultado era reproducible con la misma semilla y que ningún coste bajaba del óptimo exacto.
 - **Pruebas automáticas.** Las metaheurísticas tienen 17 pruebas con pytest (`tests/`), y el script de experimentos verifica cada ejecución al momento (apartado 8.2).
 - **Historial.** El repositorio conserva el historial completo de cambios, con commits desde el 7 de octubre hasta el final del proyecto.
 
@@ -667,9 +667,9 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 
 **Ejemplos de peticiones.**
 
-- «Tengo un proyecto que hacer [...] qué idea se te ocurre que podemos elaborar», al empezar, con el catálogo de propuestas.
 - «Revisa si tengo que hacer algo», al empezar muchas sesiones, para que revisara el repositorio, la agenda y el trabajo de mis compañeros.
 - «Sí, únelo y haz la S12 ahora», tras revisar el *pull request* de Joel con el recocido simulado. Antes de unir cada parte se comprobaba que encajaba con la de los demás: misma forma común, mismos datos y resultados coherentes con el óptimo exacto. Después seguimos con la sesión 12 del plan, la extensión de eficiencia frente a equidad.
+- «Revisa las referencias bibliográficas para que no haya ninguna mentira colada por ahí», al cerrar la memoria. Comprobó las 23 referencias en Crossref y en sus fuentes originales; encontró una referencia que no se citaba en el texto y una cifra atribuida a un artículo que no se podía verificar, y se corrigieron.
 
 **Errores detectados.**
 
