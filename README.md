@@ -6,7 +6,7 @@ Proyecto de **Optimización y Heurística** (Grado en Ciencia e Ingeniería de D
 
 > Si se instalan *p* puntos de recarga nuevos en Gran Canaria, ¿dónde deben ponerse para dar el mejor servicio a la población?
 
-La memoria completa está en [`memoria/memoria.md`](memoria/memoria.md).
+La memoria completa está en [`memoria/memoria.pdf`](memoria/memoria.pdf) (y su texto fuente en [`memoria/memoria.md`](memoria/memoria.md)).
 
 ## Qué se ha hecho
 
@@ -58,6 +58,7 @@ Los scripts se ejecutan en orden. Los datos procesados (`data/processed/`) ya es
 | `11_eficiencia_equidad.py` | Indicadores de equidad y frente de Pareto | unos 30 min |
 | `12_graficas.py` | Gráficas y tests estadísticos | segundos |
 | `13_red_actual.py` | Comparación con la red de cargadores actual | 1 min |
+| `14_memoria_pdf.py` | Genera `memoria/memoria.pdf` (necesita Google Chrome) | segundos |
 
 ```bash
 python scripts/10_experimentos.py
