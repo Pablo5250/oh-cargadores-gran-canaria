@@ -3,15 +3,6 @@
 **Autores:** Pablo Castillo Garcerá, Adrián Rodríguez Pérez, Joel López Guillén
 **Asignatura:** Optimización y Heurística · Grado en Ciencia e Ingeniería de Datos · ULPGC · Curso 2026-27
 
-<!--
-Instrucciones para el grupo (borrar al final):
-- Cada uno escribe SOLO en sus apartados (marcados con [Responsable]), en su rama, y abre un PR.
-- Números y figuras: siempre sacados de results/, data/processed/ o figures/ (nada inventado).
-- Referencias: solo reales y consultadas. Se añaden al apartado 12 con el mismo formato.
-- Figuras: ![Pie de figura](../figures/nombre.png)
-- Plazo de los apartados de Adrián y Joel: jueves 3 de diciembre.
--->
-
 ## 1. Resumen
 
 Este trabajo estudia dónde instalar *p* puntos de recarga de vehículos eléctricos en Gran Canaria para dar el mejor servicio a la población. Con datos abiertos (la población de las 582 secciones censales del Censo 2021, 294 ubicaciones candidatas de OpenStreetMap y una matriz de tiempos en coche calculada sobre la red de carreteras) se formulan dos modelos de localización: la p-mediana, que minimiza el tiempo medio de viaje hasta el cargador más cercano, y la cobertura máxima, que maximiza la población con un cargador a 10 minutos o menos.
@@ -659,7 +650,7 @@ Es decir, la red actual está lejos de lo que permitiría una localización opti
 - **Algoritmos evolutivos multiobjetivo** (por ejemplo, NSGA-II) para obtener el frente eficiencia-equidad completo sin resolver un modelo exacto por cada punto.
 
 ## 11. Uso de la inteligencia artificial
-[Los tres] Cada uno su parte: herramientas, para qué, ejemplos de peticiones, errores detectados y valoración.
+Cada autor declara por separado cómo ha usado la inteligencia artificial: herramientas, para qué, ejemplos de peticiones, errores detectados y una valoración.
 
 ### Pablo Castillo Garcerá
 
