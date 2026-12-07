@@ -7,9 +7,9 @@
 
 Este trabajo estudia dónde instalar *p* puntos de recarga de vehículos eléctricos en Gran Canaria para dar el mejor servicio a la población. Con datos abiertos (la población de las 582 secciones censales del Censo 2021, 294 ubicaciones candidatas de OpenStreetMap y una matriz de tiempos en coche calculada sobre la red de carreteras) se formulan dos modelos de localización: la p-mediana, que minimiza el tiempo medio de viaje hasta el cargador más cercano, y la cobertura máxima, que maximiza la población con un cargador a 10 minutos o menos.
 
-Los dos se resuelven de forma exacta mediante programación lineal entera (PuLP y HiGHS) para *p* = 10, 20 y 30. Los óptimos sirven de referencia para comparar cinco métodos aproximados de implementación propia: búsqueda aleatoria, heurística voraz, búsqueda local de Teitz y Bart, recocido simulado y algoritmo genético, con el mismo presupuesto de evaluaciones, 30 semillas y tests no paramétricos. La búsqueda local es la mejor: queda a menos de un 0,5 % del óptimo de media, lo alcanza siempre con *p* = 10, tarda menos de medio segundo y supera de forma significativa al recocido y al genético.
+Los dos se resuelven de forma exacta mediante programación lineal entera (PuLP y HiGHS) para *p* = 10, 20 y 30. Los óptimos sirven de referencia para comparar cinco métodos aproximados de implementación propia: búsqueda aleatoria, heurística voraz, búsqueda local de Teitz y Bart, recocido simulado y algoritmo genético, con el mismo presupuesto de evaluaciones, 30 semillas y tests no paramétricos. La búsqueda local es la mejor: queda a menos de un 0,5 % del óptimo de media, partiendo de la solución voraz lo alcanza en las 30 ejecuciones con *p* = 10 (en 28 si parte de soluciones al azar), tarda menos de medio segundo y supera de forma significativa al recocido y al genético.
 
-Una extensión con el método de la ε-restricción obtiene el frente de Pareto entre eficiencia y cobertura, y muestra que maximizar la cobertura puede abandonar a las zonas aisladas. Por último, la comparación con los 48 cargadores registrados en OpenStreetMap indica que, bien colocados, el tiempo medio bajaría un 43 %, con la salvedad de que esa fuente está incompleta en el sur de la isla.
+Una extensión con el método de la ε-restricción obtiene el frente de Pareto entre eficiencia y cobertura, y muestra que maximizar la cobertura puede abandonar a las zonas aisladas; un análisis de sensibilidad indica que, con un umbral de 15 o 20 minutos, la cobertura se satura y deja de distinguir entre soluciones. Por último, la comparación con los 48 cargadores registrados en OpenStreetMap indica que, bien colocados, el tiempo medio bajaría un 43 %, con la salvedad de que esa fuente está incompleta en el sur de la isla.
 
 ## 2. Introducción y motivación
 
@@ -49,7 +49,12 @@ En este trabajo usamos la p-mediana como modelo principal y la cobertura máxima
 - El **recocido simulado** (Kirkpatrick, Gelatt y Vecchi, 1983) acepta empeoramientos con una probabilidad que decrece con una «temperatura». Murray y Church (1996) lo aplicaron a la p-mediana y a la cobertura máxima y lo compararon con una heurística de intercambio.
 - Los **algoritmos genéticos** (Holland, 1975) hacen evolucionar una población de soluciones mediante selección, cruce y mutación. Alp, Erkut y Drezner (2003) propusieron uno específico para la p-mediana cuyo cruce parte de la unión de las instalaciones de los dos padres y se apoya en una heurística voraz; según sus autores, obtiene buenas soluciones en poco tiempo.
 
-**Aplicación a puntos de recarga.** Los modelos de localización se han usado para planificar redes de recarga de vehículos eléctricos. Por ejemplo, Frade, Ribeiro, Gonçalves y Antunes (2011) aplicaron un modelo de cobertura máxima para situar cargadores en un barrio de Lisboa. Nuestro trabajo aplica las mismas herramientas a escala insular, sobre la red de carreteras real de Gran Canaria y la población del Censo 2021.
+**Aplicación a puntos de recarga.** Los modelos de localización se han usado para planificar redes de recarga de vehículos eléctricos. Por ejemplo, Frade, Ribeiro, Gonçalves y Antunes (2011) aplicaron un modelo de cobertura máxima para situar cargadores en un barrio de Lisboa. Hay dos formas principales de representar la demanda:
+
+- **Demanda en nodos**, como en este trabajo: la demanda se sitúa en puntos (donde vive o trabaja la gente) y se aplican la p-mediana o la cobertura.
+- **Demanda en flujos**: Kuby y Lim (2005) propusieron el modelo de localización para recargar flujos (*flow-refueling location model*), que coloca *p* estaciones para maximizar el volumen de trayectos que pueden completarse recargando por el camino. Su motivación es que, en los modelos de captura de flujos anteriores, un trayecto cuenta como servido si pasa por una sola estación, y eso no basta para vehículos con autonomía limitada.
+
+Las revisiones recientes recogen la variedad de modelos y métodos de resolución del problema de localización de estaciones de recarga (Kchaou-Boujelben, 2021) y clasifican los enfoques de planificación en los basados en nodos, en rutas y en recorridos (Metais et al., 2022). Nuestro trabajo usa el enfoque basado en nodos, a escala insular, sobre la red de carreteras real de Gran Canaria y la población del Censo 2021. El enfoque basado en flujos queda como trabajo futuro (apartado 10).
 
 ## 4. Formulación matemática
 
@@ -119,12 +124,13 @@ $$
 \sum_{i \in I} w_i\, z_i \;\ge\; \varepsilon\, W, \qquad z_i \le \sum_{j \in N_i} y_j \;\; \forall i \in I .
 $$
 
-Resolviéndolo para varios valores de $\varepsilon$, entre la cobertura que alcanza la p-mediana y la máxima posible, se obtienen soluciones óptimas de Pareto: no se puede mejorar un objetivo sin empeorar el otro.
+Resolviéndolo para varios valores de $\varepsilon$, entre la cobertura que alcanza la p-mediana y la máxima posible, se obtienen soluciones **débilmente** óptimas de Pareto: no existe otra solución que mejore **a la vez** los dos objetivos. Para que lo fueran en sentido estricto haría falta una segunda etapa (maximizar la cobertura con el tiempo medio fijado), que no se ha hecho. La excepción es el extremo derecho: con $\varepsilon$ igual a la cobertura máxima exacta, ninguna solución cubre más, y entre las que cubren eso mismo se elige la de menor tiempo medio, así que es óptima de Pareto en sentido estricto.
 
 ### 4.5 Tipo de problema
 
 - **Discreto**: las decisiones son binarias ($y_j$). Es un problema de **programación lineal entera** (mixta, porque $x_{ij}$ y $z_i$ son continuas).
 - **Lineal**: el objetivo y las restricciones son lineales en las variables. La función $f(S)$ de los métodos aproximados no es lineal en $S$, pero el modelo entero equivalente sí lo es.
+- **No convexo**: el conjunto factible, formado por los vectores binarios $y$ con $p$ unos, no es convexo (el punto medio de dos soluciones no es una solución). Su **relajación lineal**, con $0 \le y_j \le 1$, sí es un problema lineal y por tanto convexo. Es la que resuelve en cada nodo la ramificación (apartado 5.1), y en este problema es muy ajustada (apartado 8.1).
 - **Con restricciones** y **determinista**: población y tiempos se tratan como datos conocidos.
 - **NP-difícil**: la p-mediana en un grafo general es NP-difícil (Kariv y Hakimi, 1979). El número de soluciones posibles es $\binom{294}{p}$: unas $1{,}1\cdot 10^{18}$ para $p=10$, $4{,}9 \cdot 10^{30}$ para $p=20$ y $9{,}2 \cdot 10^{40}$ para $p=30$. Recorrerlas todas no es viable.
 - **Tamaño del modelo entero** de la p-mediana: 294 variables binarias, $582 \times 294 = 171.108$ variables continuas $x_{ij}$ y $582 + 171.108 + 1 = 171.691$ restricciones. La cobertura máxima es mucho más pequeña: 294 binarias y hasta 582 continuas.
@@ -132,7 +138,7 @@ Resolviéndolo para varios valores de $\varepsilon$, entre la cobertura que alca
 ## 5. Métodos
 ### 5.1 Métodos exactos: programación lineal entera
 
-Los modelos del apartado 4 se escriben con **PuLP** (Mitchell et al., 2011), una librería de Python para modelar problemas lineales, y se resuelven con **HiGHS** (Huangfu y Hall, 2018), un resolutor de código abierto. HiGHS resuelve los problemas enteros por **ramificación y acotación**: resuelve la relajación lineal (las $y_j$ pueden tomar valores entre 0 y 1), ramifica sobre las variables que salen fraccionarias y descarta las ramas cuya cota no puede mejorar la mejor solución entera encontrada. Cuando la cota y la mejor solución coinciden, el resultado es un **óptimo demostrado**, no solo una buena solución.
+Los modelos del apartado 4 se escriben con **PuLP** (Mitchell et al., 2011), una librería de Python para modelar problemas lineales, y se resuelven con **HiGHS** (Huangfu y Hall, 2018), un resolutor de código abierto. HiGHS resuelve los problemas enteros por **ramificación y corte** (*branch and cut*), una variante de la ramificación y acotación: resuelve la relajación lineal (las $y_j$ pueden tomar valores entre 0 y 1), añade planos de corte que la ajustan, ramifica sobre las variables que salen fraccionarias y descarta las ramas cuya cota no puede mejorar la mejor solución entera encontrada. Cuando la cota y la mejor solución coinciden, el resultado es un **óptimo demostrado**, no solo una buena solución.
 
 Hay tres funciones en `src/exacto.py`:
 
@@ -147,7 +153,7 @@ Decisiones de diseño:
 - **Límite de tiempo** de 900 s por problema. Si se alcanzara, HiGHS devolvería la mejor solución encontrada y la diferencia con la cota (gap). En todos los casos de este trabajo el resolutor terminó antes con un óptimo demostrado (estado `Optimal`).
 - **Coste recalculado.** El coste de la solución devuelta se vuelve a calcular con `coste_pmediana` (apartado 6), la misma función que usan los métodos aproximados. Así las comparaciones del apartado 8 no dependen del redondeo interno del resolutor.
 
-**Complejidad.** La ramificación y acotación tiene, en el peor caso, coste exponencial en el número de variables enteras: el problema es NP-difícil (apartado 4.5). En la práctica, la relajación lineal de la p-mediana es muy ajustada: ReVelle y Swain (1970) ya observaron que la mayoría de sus soluciones resultaban enteras sin necesidad de ramificar. Por eso el resolutor la cierra en minutos. Lo que más tiempo consume aquí es el tamaño del modelo, con 171.108 variables $x_{ij}$, más que la ramificación. La cobertura máxima, con menos de 900 variables, se resuelve en menos de un segundo.
+**Complejidad.** La ramificación y acotación tiene, en el peor caso, coste exponencial en el número de variables enteras: el problema es NP-difícil (apartado 4.5). En la práctica, la relajación lineal de la p-mediana es muy ajustada. Lo hemos comprobado con nuestros datos (apartado 8.1, Tabla 8.1.2): con $p = 10$ y $p = 30$ la relajación ya da una solución entera, y con $p = 20$ queda a un 0,05 % del óptimo, con solo 6 de las 294 $y_j$ fraccionarias. Por eso el resolutor la cierra en minutos. Lo que más tiempo consume aquí es el tamaño del modelo, con 171.108 variables $x_{ij}$, más que la ramificación: resolver solo la relajación lineal ya lleva casi lo mismo que el problema entero. La cobertura máxima, con menos de 900 variables, se resuelve en menos de un segundo.
 ### 5.2 Línea base aleatoria, heurística voraz y búsqueda local (Teitz-Bart)
 
 Los tres métodos están en `src/heuristicas.py` y siguen la forma común del apartado 6: reciben la población $w$, la matriz $t$, el número de cargadores $p$, un generador aleatorio `rng` y un presupuesto `max_evals`, y devuelven los $p$ candidatos abiertos, su coste, las evaluaciones usadas y el historial del mejor coste. Una solución es el conjunto $S$ de los $p$ candidatos abiertos (apartado 4.2), y su coste $f(S)$ se calcula **siempre** con `coste_pmediana` de `src/modelo.py`. Cada llamada cuenta como una evaluación, y ningún método calcula el coste por su cuenta: así el presupuesto significa lo mismo para todos. Una evaluación cuesta $O(|I|\cdot p)$, porque para cada sección se busca el mínimo entre $p$ columnas de $t$.
@@ -256,7 +262,7 @@ devolver mejor
 | Enfriamiento | geométrico, *T* ← α·*T* | α = (*T_f*/*T₀*)^(1/*n*) hace que el enfriamiento ocupe exactamente el presupuesto, sea cual sea `max_evals`. |
 | Calibración | 100 evaluaciones | Cuentan dentro del presupuesto (0,5 % de 20.000). |
 
-La elección de *T_f* fue una decisión de diseño importante. En una primera versión, *T_f* se calibraba con la media Δ̄, igual que *T₀*. Pero la media la inflan unos pocos intercambios muy malos (cerrar un cargador que da servicio a mucha población). En pruebas durante el desarrollo, con ese *T_f* un empeoramiento pequeño todavía se aceptaba casi la mitad de las veces al final de la ejecución, y el gap medio era del 4–6 %. Calibrar *T_f* con Δmin lo bajó por debajo del 1 %. En los experimentos, cada ejecución tarda de media entre 1,5 y 1,8 s (apartado 8.2).
+La elección de *T_f* fue una decisión de diseño importante. En una primera versión, *T_f* se calibraba con la media Δ̄, igual que *T₀*. Pero la media la inflan unos pocos intercambios muy malos (cerrar un cargador que da servicio a mucha población). En pruebas durante el desarrollo (con una versión intermedia del código; estas cifras no se pueden reproducir con la versión final), con ese *T_f* un empeoramiento pequeño todavía se aceptaba casi la mitad de las veces al final de la ejecución, y el gap medio era del 4–6 %. Calibrar *T_f* con Δmin lo bajó por debajo del 1 %. En los experimentos, cada ejecución tarda de media entre 1,5 y 1,8 s (apartado 8.2).
 
 #### Algoritmo genético
 
@@ -287,7 +293,7 @@ devolver el mejor visto
 
 **Cruce por unión** (inspirado en Alp, Erkut y Drezner, 2003, aunque más sencillo que el suyo): los candidatos que tienen **los dos** padres pasan al hijo, y el resto se elige al azar entre los que tiene **solo uno** de ellos, hasta llegar a *p*. Así el hijo tiene siempre *p* candidatos distintos y todos heredados.
 
-**Evitar los repetidos.** La primera versión no tenía este paso. En pruebas durante el desarrollo, alrededor del 80 % de las evaluaciones correspondían a soluciones ya evaluadas: la población convergía prematuramente, los padres eran casi iguales y el cruce devolvía uno de ellos. Mutar los hijos repetidos hasta que sean nuevos redujo el gap medio con *p* = 20 de un 2,6 % a un 0,5 % (10 semillas).
+**Evitar los repetidos.** La primera versión no tenía este paso. En pruebas durante el desarrollo (con una versión intermedia, no reproducibles con el código final), alrededor del 80 % de las evaluaciones correspondían a soluciones ya evaluadas: la población convergía prematuramente, los padres eran casi iguales y el cruce devolvía uno de ellos. Mutar los hijos repetidos hasta que sean nuevos redujo el gap medio con *p* = 20 de un 2,6 % a un 0,5 % (10 semillas).
 
 ## 6. Implementación
 
@@ -331,7 +337,7 @@ La función objetivo, `coste_pmediana` en `src/modelo.py`, es la misma para todo
 
 ### 6.3 Trabajo en grupo y control de calidad
 
-- **Ramas y revisión.** Pablo mantenía la rama principal. Adrián y Joel trabajaron cada uno en su propia rama y abrieron un *pull request* por cada parte. Antes de unirlo, Pablo lo revisó y lo ejecutó por separado, comprobando que las soluciones eran válidas, que se respetaba el presupuesto, que el resultado era reproducible con la misma semilla y que ningún coste bajaba del óptimo exacto.
+- **Ramas y revisión.** Pablo mantenía la rama principal. Adrián y Joel trabajaron cada uno en su propia rama y abrieron un *pull request* por cada parte. Antes de unirlo, Pablo, con ayuda de la IA, lo revisó y lo ejecutó por separado, comprobando que las soluciones eran válidas, que se respetaba el presupuesto, que el resultado era reproducible con la misma semilla y que ningún coste bajaba del óptimo exacto.
 - **Pruebas automáticas.** Las metaheurísticas tienen 17 pruebas con pytest (`tests/`), y el script de experimentos verifica cada ejecución al momento (apartado 8.2).
 - **Historial.** El repositorio conserva el historial completo de cambios, con commits desde el 7 de octubre hasta el final del proyecto.
 
@@ -360,7 +366,7 @@ Todos los datos son abiertos y se obtienen con los scripts `scripts/01` a `scrip
 
 Se descargan los polígonos de las secciones censales de 2021 dentro de un rectángulo que contiene solo Gran Canaria y se cruzan con el censo por el código de sección (`CUSEC`). Se usa la cartografía de 2021, y no una más reciente, para que las secciones coincidan con las del censo. El servicio del INE mezcla polígonos de distrito y de sección, así que se descartan los de distrito; si no, la población se contaría dos veces.
 
-Resultado: **582 secciones, los 21 municipios de la isla y 856.137 habitantes**, que coincide con la población oficial de Gran Canaria en 2021. La mediana es de unas 1.400 personas por sección. La sección menos poblada tiene un solo habitante: está en la zona industrial de Arinaga (Agüimes), y el dato es correcto.
+Resultado: **582 secciones, los 21 municipios de la isla y 856.137 habitantes**, que coincide con la población total que da el Censo 2021 del INE para la isla. La mediana es de unas 1.400 personas por sección. La sección menos poblada tiene un solo habitante: está en la zona industrial de Arinaga (Agüimes), y el dato es correcto.
 
 La densidad varía enormemente: la mediana es de 6.404 hab/km², pero va de menos de 10 hab/km² en la cumbre y el oeste a más de 10.000 en la capital (figura `densidad_poblacion.png`).
 
@@ -398,7 +404,7 @@ No hay aprendizaje a partir de datos, así que no se usan particiones de entrena
 ## 8. Experimentación y resultados
 ### 8.1 Soluciones exactas
 
-`scripts/08_pmediana_exacta.py` y `scripts/09_cobertura_exacta.py` resuelven los dos modelos para $p = 10$, 20 y 30 (resultados en `data/processed/optimo_pmediana.csv` y `optimo_cobertura.csv`). Todos los casos terminaron con un óptimo demostrado. Los tiempos son de un AMD Ryzen 9 5900X con 32 GB de RAM, Windows 11 y Python 3.14, e incluyen construir el modelo.
+`scripts/08_pmediana_exacta.py` y `scripts/09_cobertura_exacta.py` resuelven los dos modelos para $p = 10$, 20 y 30 (resultados en `data/processed/optimo_pmediana.csv` y `optimo_cobertura.csv`). Todos los casos terminaron con un óptimo demostrado. Los tiempos son de un AMD Ryzen 9 5900X con 32 GB de RAM, Windows 11 y Python 3.14, e incluyen construir el modelo. Los experimentos del apartado 8.2 se hicieron en otro equipo (apartado 8.2), así que los tiempos de los dos apartados solo son comparables en orden de magnitud.
 
 **Tabla 8.1.1.** Óptimos exactos. La cobertura es la población con un cargador a 10 minutos o menos.
 
@@ -414,6 +420,18 @@ Para situar estas cifras:
 - **Línea base.** La mejor de 1.000 soluciones al azar (`scripts/07`) da 6,72, 5,34 y 4,71 min para $p = 10$, 20 y 30. El óptimo mejora a la mejor solución aleatoria entre un 15 y un 23 %.
 - **Rendimientos decrecientes.** Pasar de 10 a 20 cargadores ahorra 1,44 min de tiempo medio; pasar de 20 a 30, solo 0,64.
 - **Dificultad muy distinta.** La cobertura máxima se resuelve en menos de un segundo, frente a los 5–7 minutos de la p-mediana, porque su modelo es unas 200 veces más pequeño (apartado 4.5).
+
+**Relajación lineal.** Para ver cuánto trabajo de ramificación hace falta, `scripts/15_relajacion_lineal.py` resuelve la p-mediana con $0 \le y_j \le 1$ en lugar de $y_j \in \{0,1\}$ (`results/relajacion_lineal.csv`). El valor de la relajación es una cota inferior del óptimo entero.
+
+**Tabla 8.1.2.** Relajación lineal de la p-mediana frente al óptimo entero.
+
+| $p$ | Relajación lineal | Óptimo entero | Diferencia | $y_j$ fraccionarias | Tiempo de cálculo |
+|---|---|---|---|---|---|
+| 10 | 5,7125 min | 5,7125 min | 0 % | 0 | 336 s |
+| 20 | 4,2687 min | 4,2706 min | 0,045 % | 6 | 267 s |
+| 30 | 3,6274 min | 3,6274 min | 0 % | 0 | 243 s |
+
+Con $p = 10$ y $p = 30$ la relajación ya es entera: el resolutor no necesita ramificar. Con $p = 20$ la diferencia es mínima. Los tiempos son orientativos, porque se midieron mientras se ejecutaba otro cálculo en el mismo equipo, pero muestran que casi todo el tiempo de la p-mediana se va en resolver un programa lineal tan grande, no en la ramificación. Es coherente con el planteamiento de ReVelle y Swain (1970), que propusieron resolver esta formulación como un programa lineal y ramificar solo cuando la solución no saliera entera.
 
 ![p-mediana óptima con p = 10](../figures/pmediana_p10.png)
 
@@ -477,7 +495,7 @@ La cobertura máxima, en cambio, **quita el cargador de La Aldea** y reparte los
 
 La figura muestra, para cada método, la mediana de las 30 ejecuciones y la banda entre los percentiles 25 y 75 del mejor gap encontrado hasta cada momento. Los dos ejes están en escala logarítmica: el vertical, solo por encima del 0,1 %.
 
-- **BL-azar es la que baja más rápido.** Con $p=10$, su mediana está por debajo del 1 % a las 1.900 evaluaciones y en el óptimo a las 2.800. Con $p=30$ baja del 1 % a las 7.200 evaluaciones, antes que cualquier otro método.
+- **BL-azar es la que antes baja del 1 %.** Con $p=10$, su mediana está por debajo del 1 % a las 1.900 evaluaciones y en el óptimo a las 2.800. Con $p=30$ baja del 1 % a las 7.200 evaluaciones, antes que cualquier otro método.
 - **La voraz** empieza muy arriba, con gaps superiores al 100 %, porque sus primeras evaluaciones son soluciones incompletas. Su curva queda plana cuando termina. BL-voraz sigue su misma curva hasta ese momento y a partir de ahí mejora.
 - **El AG es el que mejor empieza, pero se estanca.** Con 1.000 evaluaciones tiene la menor mediana con $p=20$ y $p=30$ (9,4 % y 10,6 %, frente a 14,4 % y 20,9 % de BL-azar), pero después mejora despacio y termina por detrás de RS en mediana (la diferencia solo es significativa con $p=30$; ver los tests).
 - **El RS avanza despacio hasta el último tercio del presupuesto.** Con $p=10$, su mediana sigue en el 12,3 % a las 5.000 evaluaciones y no baja del 1 % hasta las 14.000. Es lo esperable: mientras la temperatura es alta acepta muchos empeoramientos. Su curva sigue bajando en la evaluación 20.000, lo que indica que con más presupuesto todavía mejoraría.
@@ -546,16 +564,41 @@ Con la ε-restricción (apartado 4.4) se resolvió la p-mediana exigiendo cinco 
 | Cobertura mínima exigida (ε) | Cobertura obtenida | Tiempo medio | Tiempo máximo |
 |---|---|---|---|
 | 88,0 % | 88,0 % | 5,71 min | 35,6 min |
-| 88,6 % | 88,7 % | 5,75 min | 35,6 min |
+| 88,7 % | 88,7 % | 5,75 min | 35,6 min |
 | 89,3 % | 89,5 % | 5,91 min | 35,6 min |
 | 89,9 % | 90,0 % | 6,05 min | 57,9 min |
-| 90,6 % | 90,6 % | 6,24 min | 57,9 min |
+| 90,6 % (máxima exacta) | 90,6 % | 6,25 min | 57,9 min |
 
 ![Frente de Pareto eficiencia-equidad con p = 10](../figures/frente_pareto_p10.png)
 
-- **Hay un codo.** Pasar del 88,0 % al 88,7 % de cobertura (unas 6.000 personas más) solo sube el tiempo medio 0,04 minutos. A partir de ahí cada punto de cobertura sale cada vez más caro: el último tramo cuesta 0,19 minutos por 0,6 puntos.
-- **El abandono de La Aldea tiene un umbral.** Hasta el 89,5 % de cobertura, el peor tiempo se mantiene en 35,6 minutos. Para pasar de ahí, el modelo tiene que quitar el cargador del oeste, y el peor tiempo salta a casi una hora. Un planificador que quiera más cobertura sin abandonar a nadie debería quedarse en torno al 89,5 %.
-- **La solución de cobertura máxima del apartado 8.1 está dominada.** Cubre el 90,6 % con 6,37 minutos de tiempo medio, y el último punto del frente cubre lo mismo con **6,24**. Con 10 cargadores hay varias formas de alcanzar la cobertura máxima, y el modelo 4.3, que solo mira la cobertura, eligió una peor en tiempo medio. Es un argumento práctico para la ε-restricción: no presentar a un decisor una solución que otra mejora en todo.
+- **El primer paso es casi gratis.** Pasar del 88,0 % al 88,7 % de cobertura (unas 6.200 personas más) solo sube el tiempo medio 0,04 minutos. A partir de ahí cada tramo cuesta bastante más: 0,15 minutos para llegar al 89,5 %, otros 0,15 para el 90,0 % y 0,19 para el 90,6 %. Con solo cinco puntos no se puede situar el codo con precisión; lo que sí muestran es que el coste de cubrir más crece mucho tras el primer tramo.
+- **El abandono de La Aldea tiene un umbral.** En los puntos calculados hasta el 89,5 % de cobertura, el peor tiempo se mantiene en 35,6 minutos; en el del 90,0 % ya se ha quitado el cargador del oeste y el peor tiempo salta a casi una hora. El umbral está, por tanto, en algún punto entre el 89,5 % y el 90,0 %. Un planificador que quiera más cobertura sin abandonar a nadie debería quedarse en torno al 89,5 %.
+- **La solución de cobertura máxima del apartado 8.1 está dominada en los dos objetivos del frente.** Cubre a las mismas personas que el último punto (el 90,6 %, la cobertura máxima exacta), pero con 6,37 minutos de tiempo medio frente a **6,25**. Con 10 cargadores hay varias formas de alcanzar la cobertura máxima, y el modelo 4.3, que solo mira la cobertura, devolvió una peor en tiempo medio. Eso sí, no es peor en todo: su sección peor atendida está a 56,7 minutos, frente a 57,9 en el punto del frente. Vuelve a aparecer que la equidad depende de cómo se mida. Aun así, es un argumento práctico para la ε-restricción: entre las soluciones con la misma cobertura, elige la de menor tiempo medio en lugar de una cualquiera.
+
+#### Sensibilidad al umbral $T$
+
+El umbral de 10 minutos es una elección nuestra. `scripts/16_sensibilidad_umbral.py` resuelve de forma exacta la cobertura máxima con $T = 5$, 10, 15 y 20 minutos y calcula, con el mismo umbral, cuánto cubre la p-mediana óptima (que no depende de $T$) y el techo con los 294 candidatos abiertos (`results/sensibilidad_umbral.csv`).
+
+**Tabla 8.3.3.** Cobertura máxima según el umbral $T$. Las dos últimas columnas son de la solución de cobertura máxima que devuelve el resolutor.
+
+| $T$ | $p$ | Cobertura máxima | Cobertura de la p-mediana | Techo (294 abiertos) | Tiempo medio | Tiempo máximo |
+|---|---|---|---|---|---|---|
+| 5 | 10 | 66,1 % | 59,0 % | 91,2 % | 6,32 min | 59,1 min |
+| 5 | 20 | 79,6 % | 75,6 % | 91,2 % | 5,04 min | 56,3 min |
+| 5 | 30 | 85,5 % | 78,2 % | 91,2 % | 4,12 min | 38,0 min |
+| 10 | 10 | 90,6 % | 88,0 % | 97,7 % | 6,37 min | 56,7 min |
+| 10 | 20 | 96,4 % | 93,5 % | 97,7 % | 5,34 min | 35,6 min |
+| 10 | 30 | 97,7 % | 94,3 % | 97,7 % | 4,96 min | 25,5 min |
+| 15 | 10 | 97,6 % | 94,4 % | 99,5 % | 7,89 min | 38,0 min |
+| 15 | 20 | 99,5 % | 96,7 % | 99,5 % | 6,81 min | 27,0 min |
+| 15 | 30 | 99,5 % | 97,9 % | 99,5 % | 5,34 min | 27,0 min |
+| 20 | 10 | 99,3 % | 97,3 % | 99,8 % | 10,33 min | 35,6 min |
+| 20 | 20 | 99,8 % | 98,6 % | 99,8 % | 6,81 min | 22,1 min |
+| 20 | 30 | 99,8 % | 99,6 % | 99,8 % | 10,17 min | 22,1 min |
+
+- **Con $T = 5$ el umbral es demasiado estricto** para una isla con tanto territorio disperso: ni abriendo los 294 candidatos se cubre más del 91,2 %. Es también donde más se separan los dos modelos (entre 4,0 y 7,3 puntos de cobertura).
+- **Con $T = 15$ o 20 la cobertura se satura.** Con 20 cargadores ya se alcanza el techo, y la propia p-mediana cubre entre el 94 y el 99,6 %. El criterio deja de distinguir entre soluciones. Con $T = 10$ el modelo sigue discriminando y el techo (97,7 %) se alcanza justo con $p = 30$, lo que respalda haber elegido 10 minutos para el resto del trabajo.
+- **Cuando hay empates en la cobertura máxima, el tiempo medio es arbitrario.** Con $T = 20$, la solución devuelta con $p = 30$ tiene un tiempo medio de 10,17 minutos, peor que la de $p = 20$ (6,81): las dos cubren el 99,8 %, y el modelo 4.3 no tiene ningún motivo para preferir la que está más cerca de la gente. Con $p = 10$ llega a 10,33 minutos, casi el doble que la p-mediana (5,71). Es el mismo fenómeno que aparece con $T = 10$ y $p = 10$ en el frente de Pareto, pero mucho más acusado, y es otro argumento para no usar la cobertura máxima sola, sino combinada con el tiempo medio, como hace la ε-restricción.
 
 ### 8.4 Comparación con la red de cargadores actual
 
@@ -572,8 +615,8 @@ Con la ε-restricción (apartado 4.4) se resolvió la p-mediana exigiendo cinco 
 ![Red actual frente a la red optimizada](../figures/red_actual_vs_optimizada.png)
 
 - **Con los mismos 48 cargadores bien colocados, el tiempo medio bajaría un 43 %** (de 5,25 a 2,99 minutos) y la cobertura a 10 minutos pasaría del 85,6 % al 96,5 %.
-- **Con solo 13 cargadores bien colocados** (encontrados con BL-voraz) ya se iguala el tiempo medio de los 48 actuales: 5,11 minutos frente a 5,25.
-- **La búsqueda local sigue funcionando con $p = 48$**, pero se aleja algo más del óptimo: gap medio del 0,87 % y peor del 1,40 %, frente al 0–0,5 % con $p \le 30$. Coincide con la tendencia del apartado 8.2: cuanto mayor es $p$, mayor es la vecindad y más le cuesta llegar al óptimo con el mismo presupuesto.
+- **Con 13 cargadores bien colocados** (encontrados con BL-voraz) ya se iguala el tiempo medio de los 48 actuales: 5,11 minutos frente a 5,25; con 12, BL-voraz da 5,26. Es una cota heurística: muestra que 13 bastan, no que 12 no puedan bastar con el óptimo exacto (`results/red_actual_resumen.csv`).
+- **La búsqueda local sigue funcionando con $p = 48$**, pero se aleja algo más del óptimo: gap medio del 0,87 % y peor del 1,40 % (`results/red_actual_resumen.csv`), frente al 0–0,5 % con $p \le 30$. Coincide con la tendencia del apartado 8.2: cuanto mayor es $p$, mayor es la vecindad y más le cuesta llegar al óptimo con el mismo presupuesto.
 - **La red actual no está diseñada como un conjunto.** Los cargadores se concentran en la capital y el noreste, y el sur y el oeste quedan lejos de todos.
 
 **Matiz importante.** Esta comparación es con la red **registrada en OpenStreetMap**, que no tiene ningún cargador en San Bartolomé de Tirajana (Maspalomas) ni en Ingenio (apartado 7.5). La red real es, casi con seguridad, mejor que la de la tabla, sobre todo en el sur. Las cifras sirven para ilustrar cuánto puede aportar la optimización, no como evaluación de la red real.
@@ -597,18 +640,18 @@ Todas las cifras de este apartado salen de `results/resumen_metodos.csv`, `resul
 **Por qué gana la búsqueda local aquí.**
 
 - **Tamaño del vecindario.** El vecindario de intercambio tiene *p*·(294 − *p*) soluciones: 2.840 con *p* = 10. Con 20.000 evaluaciones, la búsqueda local puede recorrerlo de forma sistemática varias veces; como usa primera mejora (apartado 5.2), acepta el primer intercambio que mejora sin evaluar el vecindario completo. Las metaheurísticas, en cambio, eligen vecinos o hijos al azar, y el recocido además gasta parte del presupuesto en aceptar empeoramientos.
-- **Forma del problema.** El paisaje de la p-mediana con estos datos parece tener pocos óptimos locales malos: BL-azar, que parte de soluciones aleatorias, llega al óptimo en 28 de 30 ejecuciones con *p* = 10. Cuando la búsqueda local ya casi no se atasca, la capacidad del recocido para escapar de óptimos locales aporta poco y cuesta evaluaciones.
+- **Forma del problema.** Con *p* = 10, el paisaje de la p-mediana parece tener pocos óptimos locales malos: BL-azar, que parte de soluciones aleatorias, llega al óptimo en 28 de 30 ejecuciones. Cuando la búsqueda local casi no se atasca, la capacidad del recocido para escapar de óptimos locales aporta poco y cuesta evaluaciones. Con *p* = 20 ya no es así: de las 24 ejecuciones de BL-azar que confirman un óptimo local, 18 se quedan en uno que no es el global, y lo mismo pasa en 6 de las 7 de BL-voraz. Ahí sí tendría sentido escapar de esos óptimos, con un multiarranque o una búsqueda de vecindad variable (apartado 10).
 - **Crecimiento con *p*.** Con *p* = 30 el vecindario tiene 7.920 soluciones. La columna `optimo_local` de los experimentos indica que ninguna búsqueda local llega a confirmar un óptimo local con *p* = 30 (frente a todas con *p* = 10): el presupuesto se agota antes. Ahí hay margen para que una metaheurística mejore, pero con este presupuesto el recocido no lo aprovecha: la diferencia con BL-azar crece con *p*, tanto en términos relativos (el gap medio del RS es 1,1, 1,67 y 2,37 veces el de BL-azar para *p* = 10, 20 y 30) como absolutos (de 0,01 a 0,44 puntos). Con un vecindario más grande, muestrear vecinos al azar pierde frente a recorrerlo de forma sistemática.
 - **Punto de partida.** La voraz sola queda a un 1,7–3,8 % del óptimo, pero es un buen punto de partida: con *p* = 10, BL-voraz alcanza siempre el óptimo. La línea base aleatoria queda a un 14–24 %, lo que muestra que elegir bien importa mucho.
 
 **Robustez.** El método más estable entre ejecuciones es BL-voraz: su peor gap es del 0,00 %, 0,65 % y 1,06 % para *p* = 10, 20 y 30, y tiene la menor desviación típica en los tres casos. Su único componente aleatorio es el orden de exploración, porque siempre parte de la misma solución voraz. El recocido (peor gap 0,55 %, 1,41 % y 1,62 %) y el genético (0,72 %, 1,37 % y 1,78 %) quedan por detrás. BL-azar es el que más puede fallar en una mala ejecución con *p* = 10 (2,06 % de peor gap), porque depende de la solución inicial.
 
-**Heurísticas frente al método exacto.** La programación entera da el óptimo garantizado, pero tarda entre 288 y 402 s según *p*. Las heurísticas tardan, de media, unos 3 s como mucho (el más lento es el genético con *p* = 30: 3,13 s) y quedan en torno al 1 % del óptimo o por debajo. Para esta isla y estos tamaños, el método exacto es viable y es la referencia correcta. Las heurísticas serían necesarias con más candidatos, con más secciones (por ejemplo, todo el archipiélago) o para análisis que requieran resolver el problema muchas veces.
+**Heurísticas frente al método exacto.** La programación entera da el óptimo garantizado, pero tarda entre 288 y 402 s según *p*. Las heurísticas tardan, de media, unos 3 s como mucho, medidos en otro equipo (apartado 8.1), de modo que la comparación vale en orden de magnitud (el más lento es el genético con *p* = 30: 3,13 s) y quedan en torno al 1 % del óptimo o por debajo. Para esta isla y estos tamaños, el método exacto es viable y es la referencia correcta. Las heurísticas serían necesarias con más candidatos, con más secciones (por ejemplo, todo el archipiélago) o para análisis que requieran resolver el problema muchas veces.
 
 **Eficiencia frente a equidad.** Minimizar el tiempo medio no es lo mismo que servir bien a todos:
 
 - Con *p* = 10, la solución de cobertura máxima deja al 90,6 % de la población a menos de 10 minutos de un cargador, frente al 88,0 % de la p-mediana. A cambio, sube el tiempo medio de 5,71 a 6,37 min y el máximo de 35,6 a 56,7 min.
-- El frente de Pareto muestra que, para pasar del 88,0 % al 90,6 % de cobertura, el tiempo medio sube de 5,71 a 6,24 min, un 9 % más.
+- El frente de Pareto muestra que, para pasar del 88,0 % al 90,6 % de cobertura, el tiempo medio sube de 5,71 a 6,25 min, un 9 % más.
 
 No existe una solución «mejor» en sentido absoluto: depende de qué valore el planificador.
 
@@ -635,14 +678,15 @@ Es decir, la red actual está lejos de lo que permitiría una localización opti
 
 1. **La localización de cargadores en Gran Canaria se puede plantear y resolver como un problema de optimización con datos abiertos.** Con la población del Censo 2021, los puntos de interés y la red de carreteras de OpenStreetMap se ha construido un modelo de 582 secciones y 294 candidatos, con tiempos de viaje reales por carretera. Usar la red, y no la distancia en línea recta, es imprescindible en una isla con barrancos.
 2. **Para este tamaño, el método exacto es viable.** La programación lineal entera da el óptimo demostrado de la p-mediana en 5–7 minutos y el de la cobertura máxima en menos de un segundo, y sirve de referencia para medir los métodos aproximados.
-3. **Entre los métodos aproximados, la búsqueda local de Teitz y Bart es la mejor en este problema.** Con 20.000 evaluaciones queda a menos de un 0,5 % de media del óptimo, lo alcanza en todas las ejecuciones con $p = 10$ y tarda menos de medio segundo. Es significativamente mejor que el recocido simulado y que el algoritmo genético en los tres tamaños, aunque las diferencias absolutas son pequeñas (menos de un punto de gap). La heurística voraz sola se queda a un 1,7–3,8 % y la búsqueda aleatoria, a un 14–24 %.
-4. **Eficiencia y equidad están en conflicto, y "equidad" no tiene una sola definición.** Maximizar la cobertura a 10 minutos aumenta el tiempo medio y puede abandonar a las zonas aisladas: con 10 cargadores, la cobertura máxima deja La Aldea de San Nicolás a casi una hora. El frente de Pareto muestra un codo en torno al 88,7–89,5 % de cobertura, donde se gana población cubierta casi sin perder eficiencia y sin abandonar a nadie.
+3. **Entre los métodos aproximados, la búsqueda local de Teitz y Bart es la mejor en este problema.** Con 20.000 evaluaciones queda a menos de un 0,5 % de media del óptimo, lo alcanza en las 30 ejecuciones con $p = 10$ si parte de la solución voraz (en 28 si parte al azar) y tarda menos de medio segundo. Es significativamente mejor que el recocido simulado y que el algoritmo genético en los tres tamaños, aunque las diferencias absolutas son pequeñas (menos de un punto de gap). La heurística voraz sola se queda a un 1,7–3,8 % y la búsqueda aleatoria, a un 14–24 %.
+4. **Eficiencia y equidad están en conflicto, y "equidad" no tiene una sola definición.** Maximizar la cobertura a 10 minutos aumenta el tiempo medio y puede abandonar a las zonas aisladas: con 10 cargadores, la cobertura máxima deja La Aldea de San Nicolás a casi una hora. En el frente de Pareto, el primer tramo (del 88,0 al 88,7 % de cobertura) casi no cuesta eficiencia, y hasta el 89,5 % se gana cobertura sin abandonar a nadie; a partir de ahí cada punto cuesta más y La Aldea queda a casi una hora. Cuando hay varias soluciones con la cobertura máxima, el modelo de cobertura elige una cualquiera, a veces con un tiempo medio mucho peor (hasta 10 minutos con un umbral de 20); la ε-restricción evita ese problema.
 5. **La optimización puede aportar mucho a la red real.** Con los mismos 48 cargadores que registra OpenStreetMap, bien colocados, el tiempo medio bajaría un 43 % y la cobertura a 10 minutos pasaría del 86 % al 96 %. Esta comparación sobrestima la mejora, porque OSM no registra los cargadores de Maspalomas ni de Ingenio.
 
 ### Trabajo futuro
 
 - **p-centro y modelos de equidad.** Minimizar el tiempo de la sección peor atendida, o combinarlo con la p-mediana, para que ninguna zona quede abandonada.
 - **Capacidad y demanda realista.** Añadir capacidades a los cargadores (p-mediana capacitada) y estimar la demanda con datos de vehículos eléctricos, de desplazamientos diarios y de población turística, muy relevante en el sur.
+- **Demanda en flujos.** Modelar los trayectos en lugar de la población residente, como el modelo de Kuby y Lim (2005), para captar a quien recarga de camino: en Gran Canaria, por ejemplo, los desplazamientos entre la capital y el sur turístico.
 - **Tiempos con tráfico** y velocidades reales en lugar de imputadas.
 - **Datos de cargadores más completos**, contrastando OpenStreetMap con otras fuentes como Open Charge Map, para que la comparación con la red actual sea fiable.
 - **Mejores métodos aproximados.** Evaluación incremental de los intercambios, que permitiría muchas más evaluaciones por segundo; multiarranque o búsqueda de vecindad variable a partir de la búsqueda local; y ajuste sistemático de los parámetros del recocido y del genético.
@@ -724,7 +768,7 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 - **Entender antes de programar**: le pedí que me explicara `src/modelo.py`, el recocido simulado y el algoritmo genético aplicados a nuestro problema antes de escribir código.
 - **Implementación y tests**: escribió `recocido_simulado` y `algoritmo_genetico` en `src/metaheuristicas.py` y sus tests en `tests/test_metaheuristicas.py`. Primero los tests y después el código.
 - **Diagnóstico**: medir por qué cada método quedaba lejos del óptimo, antes de cambiar nada.
-- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3 y 5.3, que después revisé.
+- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3, 5.3 y 9, que después revisé.
 - **Git**: los commits y los pull requests de mi rama.
 
 **Ejemplos de peticiones.**
@@ -762,9 +806,12 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 - Huangfu, Q. y Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. *Mathematical Programming Computation*, 10(1), 119–142. https://doi.org/10.1007/s12532-017-0130-5
 - Instituto Nacional de Estadística. *Censo de Población y Viviendas 2021: indicadores por sección censal* y *cartografía de secciones censales 2021*. https://www.ine.es/censos2021/ (consultado el 10 de octubre de 2026).
 - Kariv, O. y Hakimi, S. L. (1979). An algorithmic approach to network location problems. II: The p-medians. *SIAM Journal on Applied Mathematics*, 37(3), 539–560. https://doi.org/10.1137/0137041
+- Kchaou-Boujelben, M. (2021). Charging station location problem: A comprehensive review on models and solution approaches. *Transportation Research Part C: Emerging Technologies*, 132, 103376. https://doi.org/10.1016/j.trc.2021.103376
 - Kirkpatrick, S., Gelatt, C. D. y Vecchi, M. P. (1983). Optimization by simulated annealing. *Science*, 220(4598), 671–680. https://doi.org/10.1126/science.220.4598.671
 - Kruskal, W. H. y Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621. https://doi.org/10.1080/01621459.1952.10483441
+- Kuby, M. y Lim, S. (2005). The flow-refueling location problem for alternative-fuel vehicles. *Socio-Economic Planning Sciences*, 39(2), 125–145. https://doi.org/10.1016/j.seps.2004.03.001
 - Mann, H. B. y Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. *The Annals of Mathematical Statistics*, 18(1), 50–60. https://doi.org/10.1214/aoms/1177730491
+- Metais, M. O., Jouini, O., Perez, Y., Berrada, J. y Suomalainen, E. (2022). Too much or not enough? Planning electric vehicle charging infrastructure: A review of modeling options. *Renewable and Sustainable Energy Reviews*, 153, 111719. https://doi.org/10.1016/j.rser.2021.111719
 - Mitchell, S., O'Sullivan, M. y Dunning, I. (2011). *PuLP: A linear programming toolkit for Python*. Optimization Online. https://optimization-online.org/2011/09/3178/
 - Mladenović, N., Brimberg, J., Hansen, P. y Moreno-Pérez, J. A. (2007). The p-median problem: A survey of metaheuristic approaches. *European Journal of Operational Research*, 179(3), 927–939. https://doi.org/10.1016/j.ejor.2005.05.034
 - Murray, A. T. y Church, R. L. (1996). Applying simulated annealing to location-planning models. *Journal of Heuristics*, 2(1), 31–53. https://doi.org/10.1007/BF00226292

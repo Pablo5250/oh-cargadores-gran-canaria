@@ -31,7 +31,7 @@ La memoria completa está en [`memoria/memoria.pdf`](memoria/memoria.pdf) (y su 
 
 ## Instalación
 
-Requiere Python 3.12 o superior.
+Requiere Python 3.12 o superior (probado con Python 3.12 y 3.14).
 
 ```bash
 python -m venv .venv
@@ -59,6 +59,8 @@ Los scripts se ejecutan en orden. Los datos procesados (`data/processed/`) ya es
 | `12_graficas.py` | Gráficas y tests estadísticos | segundos |
 | `13_red_actual.py` | Comparación con la red de cargadores actual | 1 min |
 | `14_memoria_pdf.py` | Genera `memoria/memoria.pdf` (necesita Google Chrome) | segundos |
+| `15_relajacion_lineal.py` | Relajación lineal de la p-mediana frente al óptimo entero | unos 15 min |
+| `16_sensibilidad_umbral.py` | Cobertura máxima con umbrales de 5, 10, 15 y 20 min | segundos |
 
 ```bash
 python scripts/10_experimentos.py
