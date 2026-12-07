@@ -52,9 +52,16 @@ def parte_b(w, t):
     hechos = pd.read_csv(fichero) if fichero.exists() else pd.DataFrame(columns=["epsilon"])
     cob_pmediana = cobertura(w, t, [int(j) for j in pd.read_csv(PROCESSED / "optimo_pmediana.csv")
                                     .set_index("p").loc[p, "columnas_abiertas"].split()], UMBRAL_MIN)
-    cob_max = pd.read_csv(PROCESSED / "optimo_cobertura.csv").set_index("p").loc[p, "cobertura"]
-    # Extremo izquierdo (ε = lo que ya cubre la p-mediana) y 4 puntos hasta el máximo.
-    epsilons = np.round(np.linspace(cob_pmediana, cob_max - 1e-6, 5), 6)
+    cobertura_csv = pd.read_csv(PROCESSED / "optimo_cobertura.csv").set_index("p")
+    cob_max_redondeada = cobertura_csv.loc[p, "cobertura"]  # el CSV guarda 6 decimales
+    # Cobertura máxima exacta, recalculada a partir de su solución (sin redondear).
+    cob_max = cobertura(w, t, [int(j) for j in cobertura_csv.loc[p, "columnas_abiertas"].split()], UMBRAL_MIN)
+    # Extremo izquierdo (ε = lo que ya cubre la p-mediana), 3 puntos intermedios y,
+    # como extremo derecho, la cobertura máxima exacta. Una primera versión usaba el
+    # valor redondeado y el último punto cubría una persona menos que el máximo.
+    epsilons = list(np.round(np.linspace(cob_pmediana, cob_max_redondeada - 1e-6, 5), 6)[:-1])
+    epsilons.append(cob_max * (1 - 1e-12))  # margen mínimo por la tolerancia del resolutor
+    hechos = hechos[[any(np.isclose(float(e), x, rtol=0, atol=1e-9) for x in epsilons) for e in hechos["epsilon"]]]
 
     for eps in epsilons:
         if (np.isclose(hechos["epsilon"].astype(float), eps)).any():

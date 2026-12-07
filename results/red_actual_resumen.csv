@@ -1,0 +1,2 @@
+p,bl_coste_mejor,bl_coste_medio,bl_coste_peor,semillas,optimo_exacto,bl_gap_medio_pct,bl_gap_peor_pct,red_actual_tiempo_medio,k_suficiente,k_coste,k_menos_uno_coste
+48,3.007099564672476,3.018326082936104,3.0341759087622657,30,2.9924280693393692,0.8654514994725044,1.395115887684915,5.2467642483829735,13,5.106119137474493,5.264787352958697

@@ -58,12 +58,18 @@ def main():
     print(f"Búsqueda local p={p}: mejor {costes.min():.4f}, media {costes.mean():.4f}, peor {costes.max():.4f} min")
     filas.append({"red": f"optimizada ({p}, búsqueda local)", **indicadores(w, t, mejor["abiertos"])})
 
+    # Cifras complementarias que se guardan en results/red_actual_resumen.csv
+    resumen = {"p": p, "bl_coste_mejor": costes.min(), "bl_coste_medio": costes.mean(),
+               "bl_coste_peor": costes.max(), "semillas": len(costes)}
+
     optimos = pd.read_csv(PROCESSED / "optimo_pmediana.csv").set_index("p")
     if p in optimos.index:
         abiertos_opt = [int(j) for j in optimos.loc[p, "columnas_abiertas"].split()]
         filas.append({"red": f"óptima exacta ({p})", **indicadores(w, t, abiertos_opt)})
         gap = (costes - coste_pmediana(w, t, abiertos_opt)) / coste_pmediana(w, t, abiertos_opt) * 100
         print(f"Gap de la búsqueda local frente al óptimo exacto: medio {gap.mean():.3f} %, peor {gap.max():.3f} %")
+        resumen.update(optimo_exacto=coste_pmediana(w, t, abiertos_opt), bl_gap_medio_pct=gap.mean(),
+                       bl_gap_peor_pct=gap.max())
 
     tabla = pd.DataFrame(filas)
     RESULTS.mkdir(exist_ok=True)
@@ -74,13 +80,20 @@ def main():
     print("\n" + vista.round(2).to_string(index=False))
 
     # 3. ¿Con cuántos cargadores bien colocados se iguala la red actual?
+    # Es una cota heurística: con k cargadores colocados por la búsqueda local
+    # (no por el óptimo exacto) ya basta; no demuestra que menos no basten.
     objetivo = filas[0]["tiempo_medio_min"]
+    previo = None
     for k in range(5, p + 1):
         r = busqueda_local(w, t, k, np.random.default_rng(0), inicial="voraz")
         if r["coste"] <= objetivo:
             print(f"\nCon {k} cargadores bien colocados ({r['coste']:.2f} min) ya se iguala el tiempo "
-                  f"medio de la red actual de {p} ({objetivo:.2f} min).")
+                  f"medio de la red actual de {p} ({objetivo:.2f} min); con {k - 1}, {previo:.3f} min.")
+            resumen.update(red_actual_tiempo_medio=objetivo, k_suficiente=k, k_coste=r["coste"],
+                           k_menos_uno_coste=previo)
             break
+        previo = r["coste"]
+    pd.DataFrame([resumen]).to_csv(RESULTS / "red_actual_resumen.csv", index=False)
 
     # 4. Mapa: red actual frente a red optimizada (misma escala de color)
     sec = poligonos.copy()

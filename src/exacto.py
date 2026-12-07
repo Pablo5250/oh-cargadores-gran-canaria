@@ -20,14 +20,20 @@ import pulp
 from src.modelo import cobertura, coste_pmediana
 
 
-def pmediana_exacta(w, t, p, limite_s=900, mostrar=False, cobertura_min=None, umbral_min=10):
-    """Devuelve dict(abiertos, coste, estado, gap_solver, tiempo_s).
+def pmediana_exacta(w, t, p, limite_s=900, mostrar=False, cobertura_min=None, umbral_min=10,
+                    relajada=False):
+    """Devuelve dict(abiertos, coste, estado, gap_solver, tiempo_s, objetivo_solver,
+    y_fraccionarias).
     coste = tiempo medio por habitante (min), recalculado con coste_pmediana.
 
     Si se da cobertura_min (fracción, p. ej. 0.89), se añade la restricción
     "al menos esa fracción de la población con un cargador a <= umbral_min
     minutos" (método de la ε-restricción, para el frente eficiencia-equidad):
         z_i <= sum_{j en N_i} y_j,   sum_i w_i z_i >= cobertura_min * W,   0 <= z_i <= 1
+
+    Con relajada=True, y_j es continua en [0, 1] (relajación lineal): objetivo_solver
+    es entonces la cota inferior del óptimo entero, e y_fraccionarias cuenta cuántas
+    y_j no salen ni 0 ni 1 (si son 0, la relajación ya da la solución entera).
     """
     n, m = t.shape
     W = w.sum()
@@ -35,7 +41,10 @@ def pmediana_exacta(w, t, p, limite_s=900, mostrar=False, cobertura_min=None, um
 
     modelo = pulp.LpProblem("p_mediana", pulp.LpMinimize)
     # En PuLP 4 las variables se crean desde el propio problema.
-    y = modelo.add_variable_matrix("y", range(m), cat="Binary")
+    if relajada:
+        y = modelo.add_variable_matrix("y", range(m), lowBound=0, upBound=1)
+    else:
+        y = modelo.add_variable_matrix("y", range(m), cat="Binary")
     # x_ij se puede declarar continua en [0, 1]: con y binaria, en el óptimo cada
     # sección va entera a su cargador abierto más cercano. Así el solver va más rápido
     # sin cambiar la solución (resultado conocido de la p-mediana).
@@ -58,7 +67,8 @@ def pmediana_exacta(w, t, p, limite_s=900, mostrar=False, cobertura_min=None, um
     # En PuLP 4, solve() devuelve el estado, el objetivo y la mejor cota inferior.
     stats = modelo.solve(pulp.HiGHS(msg=mostrar, timeLimit=limite_s))
 
-    abiertos = [j for j in range(m) if y[j].value() > 0.5]
+    valores_y = np.array([y[j].value() for j in range(m)])
+    abiertos = [j for j in range(m) if valores_y[j] > 0.5]
     gap = None
     if stats.best_bound is not None and stats.objective:
         gap = (stats.objective - stats.best_bound) / abs(stats.objective)
@@ -68,6 +78,8 @@ def pmediana_exacta(w, t, p, limite_s=900, mostrar=False, cobertura_min=None, um
         "estado": stats.status.name,
         "gap_solver": gap,
         "tiempo_s": time.time() - inicio,
+        "objetivo_solver": stats.objective,
+        "y_fraccionarias": int(((valores_y > 1e-6) & (valores_y < 1 - 1e-6)).sum()),
     }
 
 
