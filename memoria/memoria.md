@@ -44,7 +44,7 @@ En este trabajo usamos la p-mediana como modelo principal y la cobertura máxima
 
 **Complejidad.** Kariv y Hakimi (1979) demostraron que la p-mediana en un grafo general es NP-difícil. Para nuestro tamaño (294 candidatos), con *p* = 10 hay C(294, 10) ≈ 1,1·10¹⁸ soluciones posibles, de modo que la enumeración es inviable. La programación entera sí resuelve nuestras instancias de forma exacta (apartado 8.1), pero el tiempo crece rápidamente con el tamaño, y eso justifica estudiar heurísticas.
 
-**Métodos heurísticos.** La heurística de intercambio de vértices de Teitz y Bart (1968) —cerrar una instalación abierta y abrir una cerrada mientras mejore el coste— sigue siendo la referencia de búsqueda local para la p-mediana. Su limitación es que se detiene en el primer óptimo local. Las metaheurísticas tratan de escapar de esos óptimos locales; la revisión de Mladenović, Brimberg, Hansen y Moreno-Pérez (2007) recoge su aplicación a la p-mediana (recocido simulado, búsqueda tabú, algoritmos genéticos, búsqueda de vecindad variable, entre otras) y señala que la estructura de vecindario y la búsqueda local son claves en su rendimiento. En concreto:
+**Métodos heurísticos.** La heurística de intercambio de vértices de Teitz y Bart (1968) —cerrar una instalación abierta y abrir una cerrada mientras mejore el coste— sigue siendo la referencia de búsqueda local para la p-mediana. Su limitación es que se detiene en el primer óptimo local. Las metaheurísticas tratan de escapar de esos óptimos locales; la revisión de Mladenović, Brimberg, Hansen y Moreno-Pérez (2007) repasa los avances en la resolución de la p-mediana con este tipo de métodos. En este trabajo usamos dos:
 
 - El **recocido simulado** (Kirkpatrick, Gelatt y Vecchi, 1983) acepta empeoramientos con una probabilidad que decrece con una «temperatura». Murray y Church (1996) lo aplicaron a la p-mediana y a la cobertura máxima y lo compararon con una heurística de intercambio.
 - Los **algoritmos genéticos** (Holland, 1975) hacen evolucionar una población de soluciones mediante selección, cruce y mutación. Alp, Erkut y Drezner (2003) propusieron uno específico para la p-mediana cuyo cruce parte de la unión de las instalaciones de los dos padres y se apoya en una heurística voraz; según sus autores, obtiene buenas soluciones en poco tiempo.
@@ -774,14 +774,14 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 - **Entender antes de programar**: le pedí que me explicara `src/modelo.py`, el recocido simulado y el algoritmo genético aplicados a nuestro problema antes de escribir código.
 - **Implementación y tests**: escribió `recocido_simulado` y `algoritmo_genetico` en `src/metaheuristicas.py` y sus tests en `tests/test_metaheuristicas.py`. Primero los tests y después el código.
 - **Diagnóstico**: medir por qué cada método quedaba lejos del óptimo, antes de cambiar nada.
-- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3, 5.3 y 9, que después revisé.
+- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3, 5.3 y 9 y de esta declaración, que después revisé.
 - **Git**: los commits y los pull requests de mi rama.
 
 **Ejemplos de peticiones.**
 
-- «Explícame `src/modelo.py` y los datos» y «explícame el recocido simulado aplicado a este problema antes de programarlo».
-- «Prográmalo», tras la explicación, con la condición de seguir la forma común y sacar toda la aleatoriedad de `rng`.
-- «Arréglalo», cuando me propuso evitar que el genético evaluara soluciones repetidas.
+- Entender el código de partida y los datos, avanzando poco a poco y sin hacer nada que yo no supiera explicar.
+- Entender cómo se aplicaban el recocido simulado y el algoritmo genético a nuestro problema antes de programarlos. Cuando tuve la explicación de cada uno, di el visto bueno para implementarlo paso a paso, con los tests primero.
+- Corregir el genético para que no evaluara soluciones repetidas, después de que la IA me explicara por qué ocurría y qué ventajas e inconvenientes tenía cambiarlo.
 
 **Errores detectados.**
 
@@ -789,6 +789,7 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 - **Genético**: la primera versión era válida pero claramente peor que el recocido. Al contar las evaluaciones, alrededor del 80 % eran soluciones repetidas (convergencia prematura). La corrección fue decisión mía, entre arreglarlo o dejarlo como resultado para la discusión.
 - **Comprobaciones**: cada resultado se contrastó con el óptimo exacto de Pablo (ningún método puede bajar de él) y con la línea base aleatoria.
 - **Fuentes de los números**: la IA avisó de que algunas cifras de desarrollo no estaban en `results/`, lo que va contra una norma del grupo.
+- **Una afirmación sin respaldo en el apartado 3**: la IA atribuía a la revisión de Mladenović et al. (2007) una conclusión que había tomado de un resumen de terceros, no del artículo. Al contrastar las referencias con sus resúmenes no aparecía, y la quitamos.
 - **Errores en la discusión, detectados por mis compañeros**:
   - Pablo vio que la IA había sacado una conclusión al revés: decía que la diferencia entre búsqueda local y recocido se reducía al crecer *p*, cuando crece.
   - Adrián encontró cinco afirmaciones que no cuadraban con los datos o con el resto de la memoria: que la búsqueda local elegía el mejor movimiento (usa primera mejora), que el recocido era el método más estable (lo es BL-voraz), dos tiempos de ejecución y el número de soluciones con *p* = 10 (1,1·10¹⁸, no 10¹⁷).
