@@ -515,7 +515,7 @@ Las 30 ejecuciones de cada método son **muestras independientes**: cada $p$ es 
 
 Se usa $\alpha = 0{,}05$. Kruskal-Wallis rechaza que todos los métodos sean iguales en los tres casos ($H$ = 149, 135 y 149; $p < 10^{-26}$). Por parejas:
 
-- Todos los métodos son significativamente mejores que el azar, y BL-azar, BL-voraz, RS y AG lo son también frente a la voraz, en los tres valores de $p$ (p-valor corregido $\le 2{,}9\cdot10^{-10}$; $\hat A_{12} \ge 0{,}97$ en todas estas comparaciones, tomando como primer método el mejor; `results/tests_estadisticos.csv` las guarda en el orden contrario, con valores $\le 0{,}03$).
+- Todos los métodos son significativamente mejores que el azar, y BL-azar, BL-voraz, RS y AG lo son también frente a la voraz, en los tres valores de $p$ (p-valor corregido $\le 2{,}9\cdot10^{-10}$; $\hat A_{12} \ge 0{,}96$ en todas estas comparaciones, tomando como primer método el mejor; `results/tests_estadisticos.csv` las guarda en el orden contrario, con valores $\le 0{,}04$).
 - La tabla 8.2.3 recoge las comparaciones entre los métodos de mejora.
 
 **Tabla 8.2.3.** $\hat A_{12}$ (probabilidad de que el primer método dé menor coste que el segundo) y, entre paréntesis, p-valor con corrección de Holm. n.s.: diferencia no significativa.
