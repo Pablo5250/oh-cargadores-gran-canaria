@@ -743,7 +743,7 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 - **Implementación**: escribió `busqueda_aleatoria`, `voraz` y `busqueda_local` en `src/heuristicas.py` y los scripts `10_experimentos.py` y `12_graficas.py`. Cada método se probó con scripts de comprobación aparte: presupuesto, historial, reproducibilidad con semillas y que ningún coste bajara del óptimo.
 - **Estadística**: propuso los tests no emparejados (Kruskal-Wallis, Mann-Whitney, Holm y $\hat A_{12}$) y me explicó por qué no encajaban el Wilcoxon emparejado ni Friedman.
 - **Gráficas**: generó las figuras, las revisó mirando las imágenes y corrigió lo que fallaba.
-- **Memoria**: redactó un primer borrador de los apartados 5.2 y 8.2 y de esta declaración, con todas las cifras sacadas de `results/`, y verificó en Crossref que las referencias nuevas existen y que sus datos son correctos (Holm, 1979, que no tiene DOI, en otra fuente). Solo se citan para los métodos que aplicamos. Después revisamos el texto juntos, apartado por apartado.
+- **Memoria**: redactó un primer borrador de los apartados 5.2 y 8.2 y de esta declaración, con todas las cifras sacadas de `results/`, y verificó en Crossref que las referencias nuevas existen y que sus datos son correctos (Holm, 1979, que no tiene DOI, en otra fuente). Solo se citan para los métodos que aplicamos. Después revisamos el texto juntos, apartado por apartado. Además, leí el resumen de las seis referencias que me tocaron en el reparto del grupo (Holm, 1979; Kruskal y Wallis, 1952; Mann y Whitney, 1947; Teitz y Bart, 1968; Vargha y Delaney, 2000; Wilcoxon, 1945) y comprobé que dicen lo que pone la memoria.
 - **Revisión cruzada**: contrastó con `results/` las cifras de la discusión de Joel (apartado 9) y me preparó la lista de lo que no cuadraba para pasársela.
 - **Git**: los commits y los pull requests de mis ramas.
 
@@ -774,7 +774,7 @@ Cada autor declara por separado cómo ha usado la inteligencia artificial: herra
 - **Entender antes de programar**: le pedí que me explicara `src/modelo.py`, el recocido simulado y el algoritmo genético aplicados a nuestro problema antes de escribir código.
 - **Implementación y tests**: escribió `recocido_simulado` y `algoritmo_genetico` en `src/metaheuristicas.py` y sus tests en `tests/test_metaheuristicas.py`. Primero los tests y después el código.
 - **Diagnóstico**: medir por qué cada método quedaba lejos del óptimo, antes de cambiar nada.
-- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3, 5.3 y 9 y de esta declaración, que después revisé.
+- **Memoria**: buscar y verificar las referencias en bases bibliográficas (INFORMS, Springer, PubMed, RePEc, SAGE) y redactar un primer borrador de los apartados 3, 5.3 y 9 y de esta declaración, que después revisé. Al final leí el resumen de las nueve referencias que me tocaron en el reparto del grupo (Alp et al., 2003; Frade et al., 2011; Holland, 1975; Kchaou-Boujelben, 2021; Kirkpatrick et al., 1983; Kuby y Lim, 2005; Metais et al., 2022; Mladenović et al., 2007; Murray y Church, 1996), y así encontré la frase sobre Mladenović et al. que no se sostenía.
 - **Git**: los commits y los pull requests de mi rama.
 
 **Ejemplos de peticiones.**
